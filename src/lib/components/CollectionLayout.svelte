@@ -99,6 +99,7 @@
 
   <div
     class="isolate flex h-full flex-col overflow-auto"
+    style:scroll-padding-top="{headerHeight}px"
     use:scroll
     onscrolltopchange={(e) => (scrollTop = e.detail.scrollTop)}
   >

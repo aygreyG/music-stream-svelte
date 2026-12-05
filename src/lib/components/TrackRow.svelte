@@ -65,6 +65,7 @@
     listenedInformation?: ListenedType;
     handleClick?: () => void;
     button?: Snippet;
+    leading?: Snippet;
     showAlbumName?: boolean;
     showPlayState?: boolean;
     isMigrated?: boolean;
@@ -89,6 +90,7 @@
       );
     },
     button,
+    leading,
     showAlbumName = true,
     showPlayState = true,
     isMigrated = false,
@@ -269,11 +271,17 @@
   class={[
     'group flex h-16 w-full flex-none cursor-default items-center rounded-md from-transparent via-zinc-600/10 to-transparent transition-colors select-none hover:bg-linear-to-r focus-visible:bg-linear-to-r',
     showPlayState && player.currentTrack?.id === track.id && 'bg-linear-to-r',
-    !indexed && 'px-4',
+    !indexed && (leading ? 'pr-4 pl-1' : 'px-4'),
     (!!user || hasButton) && 'pr-2'
   ]}
   style={schemeStyle}
 >
+  {#if leading}
+    <div class="w-8 flex-none">
+      {@render leading()}
+    </div>
+  {/if}
+
   {#if indexed}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->

@@ -1,6 +1,10 @@
 import { json } from '@sveltejs/kit';
 
-import { appendTracksToPlaylist, parseTrackIds } from '$lib/server/playlists';
+import {
+  appendTracksToPlaylist,
+  parseTrackIds,
+  reorderPlaylistTracks
+} from '$lib/server/playlists';
 import prisma from '$lib/server/prisma.js';
 
 export const POST = async ({ params, request, locals }) => {
@@ -55,6 +59,32 @@ export const DELETE = async ({ params, request, locals }) => {
   await prisma.playlistTrack.deleteMany({
     where: { playlistId, trackId: { in: trackIds } }
   });
+
+  return json({ success: true });
+};
+
+/** Reorders the playlist, `trackIds` must list every track of it */
+export const PATCH = async ({ params, request, locals }) => {
+  const { playlistId } = params;
+
+  if (!locals.user) {
+    return new Response('Unauthorized', { status: 401 });
+  }
+
+  const trackIds = parseTrackIds(await request.json());
+
+  const playlist = await prisma.playlist.findFirst({
+    where: { id: playlistId, userId: locals.user.id },
+    select: { id: true }
+  });
+
+  if (!playlist) {
+    return new Response('Playlist not found', { status: 404 });
+  }
+
+  if (!(await reorderPlaylistTracks(playlistId, trackIds))) {
+    return new Response('Track list does not match the playlist', { status: 409 });
+  }
 
   return json({ success: true });
 };

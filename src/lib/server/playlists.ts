@@ -41,6 +41,36 @@ export async function appendTracksToPlaylist(playlistId: string, trackIds: strin
   });
 }
 
+/** @returns false if `trackIds` is not a permutation of the playlist's tracks */
+export async function reorderPlaylistTracks(playlistId: string, trackIds: string[]) {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.playlistTrack.findMany({
+      where: { playlistId },
+      select: { trackId: true }
+    });
+
+    const existingIds = new Set(existing.map((e) => e.trackId));
+    const requestedIds = new Set(trackIds);
+    if (
+      requestedIds.size !== trackIds.length ||
+      requestedIds.size !== existingIds.size ||
+      !trackIds.every((id) => existingIds.has(id))
+    ) {
+      return false;
+    }
+
+    for (const [position, trackId] of trackIds.entries()) {
+      await tx.playlistTrack.update({
+        where: { playlistId_trackId: { playlistId, trackId } },
+        data: { position }
+      });
+    }
+    await tx.playlist.update({ where: { id: playlistId }, data: { updatedAt: new Date() } });
+
+    return true;
+  });
+}
+
 export function parseTrackIds(body: unknown): string[] {
   if (!body || typeof body !== 'object') return [];
   const { trackId, trackIds } = body as { trackId?: unknown; trackIds?: unknown };
