@@ -43,11 +43,10 @@ export type PlaybackContext = {
 };
 
 /**
- * Upcoming entries are always ordered by source: `context` first, then `queue`.
- * - `context`: part of the album/playlist that is playing (or will play after "Play next")
- * - `queue`: added with "Add to queue", played after the rest of the context
+ * Upcoming entries are ordered by source: the rest of the album/playlist (`context`),
+ * then tracks added with "Add to queue" (`queue`).
  */
-export type QueueEntrySource = 'context' | 'queue';
+type QueueEntrySource = 'context' | 'queue';
 
 const SOURCE_ORDER: QueueEntrySource[] = ['context', 'queue'];
 
@@ -63,8 +62,8 @@ export type QueueEntry = {
   context: PlaybackContext | null;
 };
 
-/** A context without an id matches every context of that type (e.g. favourites) */
-export type ContextMatcher = Pick<PlaybackContext, 'type'> & { id?: string };
+/** Without an id it matches every context of that type (e.g. favourites) */
+type ContextMatcher = Pick<PlaybackContext, 'type'> & { id?: string };
 
 function matchesContext(context: PlaybackContext | null, matcher: ContextMatcher) {
   return !!context && context.type === matcher.type && (!matcher.id || context.id === matcher.id);
@@ -76,11 +75,8 @@ function nextUid() {
   return `q${uidCounter}`;
 }
 
-/**
- * Strips everything from the track that the player does not need (e.g. `album.tracks` from track rows),
- * so the queue does not hold onto (and proxy) unnecessary data.
- */
-export function toQueueTrack(track: QueueTrack): QueueTrack {
+/** Strips extra data (e.g. `album.tracks`) so the queue does not hold onto and proxy it */
+function toQueueTrack(track: QueueTrack): QueueTrack {
   return {
     id: track.id,
     title: track.title,
@@ -96,11 +92,11 @@ export function toQueueTrack(track: QueueTrack): QueueTrack {
 }
 
 function toEntries(
-  tracks: QueueTrack[],
+  tracks: QueueTrack | QueueTrack[],
   source: QueueEntrySource,
   context: PlaybackContext | null = null
 ): QueueEntry[] {
-  return tracks.map((track) => ({
+  return [tracks].flat().map((track) => ({
     uid: nextUid(),
     track: toQueueTrack(track),
     source,
@@ -143,35 +139,19 @@ function createAudioPlayer() {
 
   const history = $derived(entries.slice(0, currentIndex));
   const upcoming = $derived(entries.slice(currentIndex + 1));
-  /** The rest of the album/playlist */
   const nextFromContext = $derived(upcoming.filter((e) => e.source === 'context'));
   const laterInQueue = $derived(upcoming.filter((e) => e.source === 'queue'));
-  /** The album/playlist the current track is played from */
   const playbackContext = $derived(
     currentEntry?.source === 'context' ? currentEntry.context : null
   );
-  /** The album/playlist the upcoming context entries belong to, can differ from the playing one after "Play next" */
+  /** Differs from `playbackContext` after "Play next" until the new context starts */
   const upcomingContext = $derived(nextFromContext[0]?.context ?? playbackContext);
 
-  /** Keeps upcoming entries ordered by source, preserving the relative order inside each source */
   function normalize(list: QueueEntry[], index: number) {
     return [...list.slice(0, index + 1), ...groupBySource(list.slice(index + 1)).flat()];
   }
 
-  function setEntries(list: QueueEntry[], index: number) {
-    if (list.length === 0) {
-      stopAndClear();
-      return;
-    }
-    const safeIndex = Math.max(0, Math.min(index, list.length - 1));
-    entries = normalize(list, safeIndex);
-    currentIndex = safeIndex;
-  }
-
-  /**
-   * Starts playing a list of tracks (an album, a playlist, ...) from the given index.
-   * Tracks added with "Add to queue" are kept and play after the new context.
-   */
+  /** Replaces the context with the given tracks, queued tracks are kept */
   function playTrack(
     tracks: QueueTrack[],
     index: number,
@@ -179,12 +159,9 @@ function createAudioPlayer() {
     context: PlaybackContext | null = null
   ) {
     if (tracks.length === 0) return;
-    const safeIndex = Math.max(0, Math.min(index, tracks.length - 1));
     entries = [...toEntries(tracks, 'context', context), ...laterInQueue];
-    currentIndex = safeIndex;
-    if (instant) {
-      paused = false;
-    }
+    currentIndex = Math.max(0, Math.min(index, tracks.length - 1));
+    if (instant) paused = false;
   }
 
   function playAll(tracks: QueueTrack[], context: PlaybackContext | null = null) {
@@ -200,44 +177,33 @@ function createAudioPlayer() {
     playTrack(shuffled, 0, true, context);
   }
 
-  /**
-   * When nothing is loaded, the given tracks become the queue (paused, ready to play).
-   * @returns true if the tracks were loaded as a fresh queue
-   */
-  function loadIfEmpty(
-    tracks: QueueTrack[],
-    source: QueueEntrySource,
-    context: PlaybackContext | null = null
-  ) {
+  /** When nothing is loaded, the tracks are loaded paused instead of being queued */
+  function loadIfEmpty(newEntries: QueueEntry[]) {
     if (currentEntry) return false;
-    entries = toEntries(tracks, source, context);
+    entries = newEntries;
     currentIndex = 0;
     paused = true;
     return true;
   }
 
-  /** Adds tracks to the very end, after the rest of the context */
   function addToQueue(tracks: QueueTrack | QueueTrack[]) {
-    const list = Array.isArray(tracks) ? tracks : [tracks];
-    if (list.length === 0 || loadIfEmpty(list, 'queue')) return;
-
-    entries = [...entries, ...toEntries(list, 'queue')];
+    const newEntries = toEntries(tracks, 'queue');
+    if (newEntries.length === 0 || loadIfEmpty(newEntries)) return;
+    entries = [...entries, ...newEntries];
   }
 
   /**
-   * Replaces the rest of the context with the given tracks, they play right after the current track.
-   * Tracks added with "Add to queue" are kept.
-   * @returns a function that restores the replaced context, or null if nothing was replaced
+   * Replaces the rest of the context with the given tracks, queued tracks are kept.
+   * @returns an undo function, or null if there was nothing to replace
    */
   function playNextInQueue(
     tracks: QueueTrack | QueueTrack[],
     context: PlaybackContext | null = null
   ) {
-    const list = Array.isArray(tracks) ? tracks : [tracks];
-    if (list.length === 0 || loadIfEmpty(list, 'context', context)) return null;
+    const newEntries = toEntries(tracks, 'context', context);
+    if (newEntries.length === 0 || loadIfEmpty(newEntries)) return null;
 
     const replaced = nextFromContext;
-    const newEntries = toEntries(list, 'context', context);
     entries = [...entries.slice(0, currentIndex + 1), ...newEntries, ...laterInQueue];
 
     return () => {
@@ -264,27 +230,20 @@ function createAudioPlayer() {
   }
 
   function playNext() {
-    if (currentIndex + 1 < entries.length) {
-      currentIndex++;
-    }
+    if (hasNext) currentIndex++;
   }
 
-  /** Moves back in the history, played queue entries that become upcoming are put back after the context */
+  /** Played queue entries that become upcoming again are put back after the context */
   function jumpBack(index: number) {
     entries = normalize(entries, index);
     currentIndex = index;
   }
 
   function playPrevious() {
-    if (currentIndex - 1 >= 0) {
-      jumpBack(currentIndex - 1);
-    }
+    if (currentIndex > 0) jumpBack(currentIndex - 1);
   }
 
-  /**
-   * Jumps to an entry by its index. Skipped context entries become history,
-   * skipped queued entries are dropped.
-   */
+  /** Skipped context entries become history, skipped queued entries are dropped */
   function playAtIndex(index: number) {
     if (index < 0 || index >= entries.length || index === currentIndex) return;
 
@@ -293,16 +252,8 @@ function createAudioPlayer() {
       return;
     }
 
-    const target = entries[index];
-    const skipped = entries.slice(currentIndex + 1, index);
-    const passed = skipped.filter((e) => e.source === 'context');
-
-    entries = [
-      ...entries.slice(0, currentIndex + 1),
-      ...passed,
-      target,
-      ...entries.slice(index + 1)
-    ];
+    const passed = entries.slice(currentIndex + 1, index).filter((e) => e.source === 'context');
+    entries = [...entries.slice(0, currentIndex + 1), ...passed, ...entries.slice(index)];
     currentIndex = currentIndex + passed.length + 1;
   }
 
@@ -311,9 +262,7 @@ function createAudioPlayer() {
   }
 
   function togglePlay() {
-    if (currentTrack) {
-      paused = !paused;
-    }
+    if (currentTrack) paused = !paused;
   }
 
   function stopAndClear() {
@@ -325,38 +274,26 @@ function createAudioPlayer() {
   function removeEntry(uid: string) {
     const index = entries.findIndex((e) => e.uid === uid);
     if (index === -1) return;
+    if (entries.length === 1) return stopAndClear();
 
-    const list = entries.filter((e) => e.uid !== uid);
-    if (list.length === 0) {
-      stopAndClear();
-      return;
-    }
-
+    entries = entries.filter((e) => e.uid !== uid);
     // When removing the current entry, the next one takes its place
-    const newIndex = index < currentIndex ? currentIndex - 1 : currentIndex;
-    setEntries(list, Math.min(newIndex, list.length - 1));
+    if (index < currentIndex || currentIndex === entries.length) currentIndex--;
   }
 
-  /**
-   * Moves an upcoming entry to a new position inside its own section ("Next from" or "Later in queue").
-   * @param toSectionIndex the index inside the target section
-   * @param source the section the entry should end up in
-   */
-  function moveEntry(uid: string, toSectionIndex: number, source?: QueueEntrySource) {
+  /** Moves an upcoming entry to `toSectionIndex` inside the section of the given source */
+  function moveEntry(uid: string, toSectionIndex: number, source: QueueEntrySource) {
     const entry = entries.find((e) => e.uid === uid);
     if (!entry || entry === currentEntry) return;
 
-    const targetSource = source ?? entry.source;
     const remaining = entries.filter((e) => e.uid !== uid);
     const fromIndex = entries.indexOf(entry);
     const newCurrentIndex = fromIndex < currentIndex ? currentIndex - 1 : currentIndex;
     const before = remaining.slice(0, newCurrentIndex + 1);
     const after = remaining.slice(newCurrentIndex + 1);
     const sections = groupBySource(after);
-    const section = sections[SOURCE_ORDER.indexOf(targetSource)];
-    const moved = { ...entry, source: targetSource };
-
-    section.splice(Math.max(0, Math.min(toSectionIndex, section.length)), 0, moved);
+    const section = sections[SOURCE_ORDER.indexOf(source)];
+    section.splice(Math.max(0, toSectionIndex), 0, { ...entry, source });
     entries = [...before, ...sections.flat()];
     currentIndex = newCurrentIndex;
   }
@@ -371,10 +308,7 @@ function createAudioPlayer() {
     entries = entries.slice(0, currentIndex + 1);
   }
 
-  /**
-   * Keeps the context in sync with external changes (e.g. a track was removed from the playing playlist).
-   * The current entry and manually queued entries are never removed.
-   */
+  /** Keeps the context in sync, e.g. when a track is removed from the playing playlist */
   function removeTrackFromContext(trackId: string, matcher: ContextMatcher) {
     const list = entries.filter(
       (e, i) => i === currentIndex || e.track.id !== trackId || !matchesContext(e.context, matcher)
@@ -385,14 +319,15 @@ function createAudioPlayer() {
     currentIndex = Math.max(0, newIndex);
   }
 
-  /** Appends a track to the upcoming context, if it matches */
   function addTrackToContext(track: QueueTrack, matcher: ContextMatcher) {
     if (!currentEntry || !matchesContext(upcomingContext, matcher)) return;
-    const newEntries = toEntries([track], 'context', upcomingContext);
-    entries = normalize([...entries, ...newEntries], currentIndex);
+    entries = normalize(
+      [...entries, ...toEntries(track, 'context', upcomingContext)],
+      currentIndex
+    );
   }
 
-  /** Applies a change to every queued instance of an album (e.g. new album art) */
+  /** E.g. new album art */
   function updateAlbum(albumId: string, data: Partial<QueueTrack['album']>) {
     for (const entry of entries) {
       if (entry.track.album.id === albumId) {

@@ -434,11 +434,7 @@
                     onclick={() => setMobileView(view)}
                     style="--a: {dotActivity(index)}"
                     class={['dot w-1.5 flex-none rounded-full', settling && 'dot-settle']}
-                    aria-label={view === 'art'
-                      ? 'Show album art'
-                      : view === 'lyrics'
-                        ? 'Show lyrics'
-                        : 'Show queue'}
+                    aria-label="Show {view === 'art' ? 'album art' : view}"
                   ></button>
                 {/if}
               {/each}

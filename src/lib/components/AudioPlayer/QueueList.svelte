@@ -124,19 +124,11 @@
     if (autoScrollFrame !== null) cancelAnimationFrame(autoScrollFrame);
     autoScrollFrame = null;
 
-    const uid = dragUid;
-    const target = dragTargetIndex;
-    const moved = target !== dragStartIndex;
-
+    if (commit && dragTargetIndex !== dragStartIndex) onmove?.(dragUid, dragTargetIndex);
     settling = true;
     dragUid = null;
     dragOffset = 0;
-    if (commit && moved) {
-      onmove?.(uid, target);
-    }
-    requestAnimationFrame(() => {
-      settling = false;
-    });
+    requestAnimationFrame(() => (settling = false));
   }
 
   function onHandleKeyDown(e: KeyboardEvent, uid: string, index: number) {

@@ -18,7 +18,7 @@
   interface Props {
     compact?: boolean;
     onsave?: () => void;
-    /** Asks for confirmation before clearing everything up next, clears right away when not set */
+    /** Replaces clearing right away, e.g. to ask for confirmation */
     onclear?: () => void;
     onnavigate?: () => void;
   }
@@ -49,13 +49,7 @@
     if (entry) toast.info(`"${entry.track.title}" will play next`, undoAction(undo));
   }
 
-  function toggleHistory() {
-    historyOpen = !historyOpen;
-  }
-
-  onMount(() => {
-    scrollToNowPlaying();
-  });
+  onMount(scrollToNowPlaying);
 </script>
 
 <div class="@container flex h-full min-h-0 w-full flex-col">
@@ -102,7 +96,7 @@
       <div class="flex-none">
         <button
           class="section-label hover:text-on-surface flex min-h-8 w-full items-center gap-2 rounded-full px-2 transition-colors"
-          onclick={toggleHistory}
+          onclick={() => (historyOpen = !historyOpen)}
           aria-expanded={historyOpen}
           use:vibrate
         >

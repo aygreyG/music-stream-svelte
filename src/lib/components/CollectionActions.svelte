@@ -20,46 +20,50 @@
   interface Props {
     tracks: QueueTrack[];
     context: PlaybackContext;
-    delay?: number;
-    class?: string;
   }
 
-  let { tracks, context, delay = 0, class: className = '' }: Props = $props();
+  let { tracks, context }: Props = $props();
 
   const player = getAudioPlayer();
 
   let isContextPlaying = $derived(
-    player.playbackContext?.id === context.id &&
-      player.playbackContext?.type === context.type &&
-      player.currentEntry?.source === 'context'
+    player.playbackContext?.id === context.id && player.playbackContext.type === context.type
   );
   let showPause = $derived(isContextPlaying && !player.paused);
   let disabled = $derived(tracks.length === 0);
   let trackCountLabel = $derived(`${tracks.length} track${tracks.length === 1 ? '' : 's'}`);
 
   function play() {
-    if (isContextPlaying) {
-      player.togglePlay();
-    } else {
-      player.playAll(tracks, context);
+    if (isContextPlaying) player.togglePlay();
+    else player.playAll(tracks, context);
+  }
+
+  const secondaryActions = [
+    {
+      label: 'Shuffle play',
+      icon: PlaylistShuffleFill,
+      onclick: () => player.playShuffled(tracks, context)
+    },
+    {
+      label: 'Play next',
+      icon: RoundQueuePlayNext,
+      onclick: () => {
+        const undo = player.playNextInQueue(tracks, context);
+        toast.info(`${trackCountLabel} will play next`, undoAction(undo));
+      }
+    },
+    {
+      label: 'Add to queue',
+      icon: RoundAddToQueue,
+      onclick: () => {
+        player.addToQueue(tracks);
+        toast.info(`Added ${trackCountLabel} to queue`);
+      }
     }
-  }
-
-  function addToQueue() {
-    player.addToQueue(tracks);
-    toast.info(`Added ${trackCountLabel} to queue`);
-  }
-
-  function playNext() {
-    const undo = player.playNextInQueue(tracks, context);
-    toast.info(`${trackCountLabel} will play next`, undoAction(undo));
-  }
+  ];
 </script>
 
-<div
-  class={['actions flex items-center', className]}
-  in:fly|global={{ duration: 500, x: -20, easing: quintOut, delay }}
->
+<div class="actions flex items-center" in:fly|global={{ duration: 500, x: -20, easing: quintOut }}>
   <button
     class={['action play btn btn-filled', showPause && 'square']}
     onclick={play}
@@ -75,40 +79,22 @@
       <span class="label">Play</span>
     {/if}
   </button>
-  <button
-    class="action btn btn-tonal btn-icon"
-    onclick={() => player.playShuffled(tracks, context)}
-    {disabled}
-    title="Shuffle play"
-    aria-label="Shuffle play"
-    use:vibrate
-  >
-    <PlaylistShuffleFill />
-  </button>
-  <button
-    class="action btn btn-tonal btn-icon"
-    onclick={playNext}
-    {disabled}
-    title="Play next"
-    aria-label="Play next"
-    use:vibrate
-  >
-    <RoundQueuePlayNext />
-  </button>
-  <button
-    class="action btn btn-tonal btn-icon"
-    onclick={addToQueue}
-    {disabled}
-    title="Add to queue"
-    aria-label="Add to queue"
-    use:vibrate
-  >
-    <RoundAddToQueue />
-  </button>
+  {#each secondaryActions as action (action.label)}
+    <button
+      class="action btn btn-tonal btn-icon"
+      onclick={action.onclick}
+      {disabled}
+      title={action.label}
+      aria-label={action.label}
+      use:vibrate
+    >
+      <action.icon />
+    </button>
+  {/each}
 </div>
 
 <style>
-  /* Sizes are driven by --p (0..1), set by a collapsing header; without one the buttons stay full size */
+  /* --p (0..1) is set by the collapsing header */
   .actions {
     gap: calc(0.5rem - var(--p, 0) * 0.125rem);
   }

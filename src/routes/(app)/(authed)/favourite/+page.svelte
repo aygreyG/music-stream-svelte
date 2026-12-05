@@ -17,11 +17,11 @@
 
   let { data }: Props = $props();
   const audioPlayer = getAudioPlayer();
-  const playbackContext = $derived<PlaybackContext>({
+  const playbackContext: PlaybackContext = {
     type: 'favourites',
     id: 'favourites',
     title: 'Favourites'
-  });
+  };
 </script>
 
 <div class="flex h-full w-full flex-col">

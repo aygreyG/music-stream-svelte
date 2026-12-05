@@ -14,7 +14,6 @@
     compact?: boolean;
     onclick?: () => void;
     actions?: Snippet;
-    leading?: Snippet;
   }
 
   let {
@@ -23,8 +22,7 @@
     dragging = false,
     compact = false,
     onclick,
-    actions,
-    leading
+    actions
   }: Props = $props();
 </script>
 
@@ -43,11 +41,10 @@
       compact ? 'p-1.5' : 'p-2',
       active && 'cursor-default'
     ]}
-    onclick={() => onclick?.()}
+    {onclick}
     title={track.title}
     use:vibrate
   >
-    {@render leading?.()}
     <div
       class={[
         'flex-none overflow-clip transition-[border-radius] duration-300',
