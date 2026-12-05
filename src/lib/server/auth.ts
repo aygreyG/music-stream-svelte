@@ -105,8 +105,10 @@ export async function validateToken(authCookie: string) {
       createdAt: true,
       updatedAt: true,
       playlists: {
-        include: {
-          tracks: true
+        select: {
+          id: true,
+          name: true,
+          tracks: { select: { trackId: true } }
         },
         orderBy: { createdAt: 'desc' }
       },

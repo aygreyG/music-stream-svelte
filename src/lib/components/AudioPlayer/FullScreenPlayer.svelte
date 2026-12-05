@@ -7,7 +7,8 @@
   import { EffectCoverflow } from 'swiper/modules';
 
   import { vibrate } from '$lib/actions/vibrate';
-  import { getAudioPlayer } from '$lib/states/audioPlayer.svelte';
+  import type { SignedInUser } from '$lib/shared/types';
+  import { getAudioPlayer, getContextHref } from '$lib/states/audioPlayer.svelte';
   import { deviceInfo } from '$lib/states/deviceInfo.svelte';
 
   import RoundKeyboardArrowDown from '~icons/ic/round-keyboard-arrow-down';
@@ -29,12 +30,16 @@
   import { handleVibrate, sortArtists } from '$lib/utils';
 
   import MarqueeText from '../MarqueeText.svelte';
+  import ClearQueueModal from './ClearQueueModal.svelte';
   import Controls from './Controls.svelte';
   import Lyrics from './Lyrics.svelte';
   import ProgressBar from './ProgressBar.svelte';
+  import Queue from './Queue.svelte';
+  import SaveQueueModal from './SaveQueueModal.svelte';
   import Visualizer from './Visualizer.svelte';
 
   interface Props {
+    user?: SignedInUser | null;
     onclose: () => void;
     onstop: () => void;
     currentTime?: number;
@@ -48,6 +53,7 @@
   }
 
   let {
+    user = null,
     onclose,
     onstop,
     currentTime = $bindable(0),
@@ -66,17 +72,42 @@
   let swiperInstance: Swiper | null = $state(null);
   let verticalSwiperEl: HTMLDivElement | null = $state(null);
   let verticalSwiper: Swiper | null = null;
-  let verticalProgress = $state(0);
+  // The album art is the middle slide, so the progress starts halfway
+  let verticalProgress = $state(0.5);
   let clampedProgress = $derived(Math.min(1, Math.max(0, verticalProgress)) || 0);
   let settling = $state(false);
   let prevSeekTime = $state(0);
-  let lastPlayedIndex = $state(audioPlayer.queueContextIndex);
-  let queueListEl: HTMLDivElement | null = $state(null);
+  let lastPlayedIndex = $state(audioPlayer.currentIndex);
   let prevVolume = $state(0.3);
+  let saveModalOpen = $state(false);
+  let clearModalOpen = $state(false);
 
   // Lyrics panel state
   let lyricsOpen = $state(false);
-  let mobileLyricsView = $state(false);
+
+  const MOBILE_VIEWS = ['queue', 'art', 'lyrics'] as const;
+  type MobileView = (typeof MOBILE_VIEWS)[number];
+  let mobileView = $state<MobileView>('art');
+  let mobileLyricsView = $derived(mobileView === 'lyrics');
+  // Mount the queue slightly before it is fully swiped into view, so the slide is not empty while swiping
+  let mobileQueueMounted = $derived(mobileView === 'queue' || verticalProgress < 0.5);
+
+  /** How "active" a dot is (0..1) based on the vertical swiper progress */
+  function dotActivity(index: number) {
+    const position = clampedProgress * (MOBILE_VIEWS.length - 1);
+    return Math.max(0, 1 - Math.abs(position - index));
+  }
+
+  function setMobileView(view: MobileView) {
+    settling = true;
+    mobileView = view;
+  }
+
+  let contextHref = $derived(
+    audioPlayer.playbackContext?.type !== 'album'
+      ? getContextHref(audioPlayer.playbackContext)
+      : null
+  );
 
   let queuePane = $state<PaneAPI>();
   let lyricsPane = $state<PaneAPI>();
@@ -105,14 +136,8 @@
     volume = Math.max(0, Math.min(1, volume + (e.deltaY < 0 ? 0.05 : -0.05)));
   }
 
-  function scrollToCurrentTrack(behavior: ScrollBehavior = 'smooth') {
-    if (!queueListEl) return;
-    const activeItem = queueListEl.querySelector('[data-active="true"]');
-    activeItem?.scrollIntoView({ block: 'center', behavior });
-  }
-
   onMount(() => {
-    const initialIndex = audioPlayer.queueContextIndex;
+    const initialIndex = audioPlayer.currentIndex;
     if (!swiperContainer) return;
 
     swiperInstance = new Swiper(swiperContainer, {
@@ -155,21 +180,28 @@
       swiperInstance.slideTo(initialIndex, 0, false);
     }
 
+    // Panes can be restored as expanded from the saved layout
     tick().then(() => {
-      scrollToCurrentTrack();
+      if (queuePane) audioPlayer.fullScreenQueueOpen = !queuePane.isCollapsed();
+      if (lyricsPane) lyricsOpen = !lyricsPane.isCollapsed();
     });
 
     // Initialize vertical swiper on mobile only (avoids clipping coverflow depth on desktop)
-    if (window.matchMedia('(max-width: 639px)').matches && verticalSwiperEl) {
+    if (
+      deviceInfo.isMobile.current &&
+      window.matchMedia('(max-width: 639px)').matches &&
+      verticalSwiperEl
+    ) {
       verticalSwiper = new Swiper(verticalSwiperEl, {
         direction: 'vertical',
+        initialSlide: MOBILE_VIEWS.indexOf('art'),
         slidesPerView: 1,
         speed: 280,
         resistanceRatio: 0.5,
         wrapperClass: 'v-swiper-wrapper',
         slideClass: 'v-swiper-slide',
         spaceBetween: 50,
-        noSwipingSelector: '.lyrics-scroll-zone',
+        noSwipingSelector: '.lyrics-scroll-zone, .queue-scroll-zone',
         on: {
           progress: (_sw, progress) => {
             verticalProgress = progress;
@@ -182,9 +214,9 @@
           },
           slideChangeTransitionEnd: (sw) => {
             settling = false;
-            const isLyrics = sw.activeIndex === 1;
-            if (isLyrics !== mobileLyricsView) {
-              mobileLyricsView = isLyrics;
+            const view = MOBILE_VIEWS[sw.activeIndex] ?? 'art';
+            if (view !== mobileView) {
+              mobileView = view;
               handleVibrate(1);
             }
           }
@@ -198,28 +230,33 @@
     };
   });
 
-  // Sync swiper when track changes externally
+  let lastEntriesKey = audioPlayer.entries.map((e) => e.uid).join(',');
+
+  // Sync the coverflow when the queue or the current track changes externally
   $effect(() => {
     if (!swiperInstance) return;
-    const targetIndex = audioPlayer.queueContextIndex;
-    if (swiperInstance.activeIndex !== targetIndex) {
-      lastPlayedIndex = targetIndex;
-      swiperInstance.slideTo(targetIndex, 400);
-    }
-    tick().then(() => scrollToCurrentTrack());
+    const entriesKey = audioPlayer.entries.map((e) => e.uid).join(',');
+    const targetIndex = audioPlayer.currentIndex;
+
+    tick().then(() => {
+      if (!swiperInstance || swiperInstance.destroyed) return;
+      const entriesChanged = entriesKey !== lastEntriesKey;
+      if (entriesChanged) {
+        lastEntriesKey = entriesKey;
+        swiperInstance.update();
+      }
+      if (swiperInstance.activeIndex !== targetIndex) {
+        lastPlayedIndex = targetIndex;
+        swiperInstance.slideTo(targetIndex, entriesChanged ? 0 : 400);
+      }
+    });
   });
 
-  // Keep vertical swiper in sync when mobileLyricsView is changed programmatically
+  // Keep vertical swiper in sync when the mobile view is changed programmatically
   $effect(() => {
-    const target = mobileLyricsView ? 1 : 0;
+    const target = MOBILE_VIEWS.indexOf(mobileView);
     if (verticalSwiper && verticalSwiper.activeIndex !== target) {
       verticalSwiper.slideTo(target, 280);
-    }
-  });
-
-  $effect(() => {
-    if (audioPlayer.fullScreenQueueOpen) {
-      scrollToCurrentTrack('instant');
     }
   });
 
@@ -231,14 +268,64 @@
   });
 </script>
 
+{#snippet trackInfo()}
+  <div class="mx-auto h-24 w-full max-w-sm px-4">
+    {#if audioPlayer.currentTrack}
+      {#key audioPlayer.currentTrack.id}
+        <div
+          class="absolute inset-x-0 text-center"
+          in:fade|global={{ duration: 300, easing: quintOut, delay: 150 }}
+          out:fade|global={{ duration: 200, easing: quintOut }}
+        >
+          <MarqueeText indefinite speed={40} class="text-2xl">
+            <h1 class="text-on-surface text-2xl font-bold">
+              {audioPlayer.currentTrack.title}
+            </h1>
+          </MarqueeText>
+          <div class="text-on-surface-variant truncate text-lg">
+            {#each sortArtists(audioPlayer.currentTrack.artists, audioPlayer.currentTrack.album.albumArtist.name) as artist, index (artist.id)}
+              {@const shouldHaveComma =
+                audioPlayer.currentTrack.artists.length > 1 &&
+                index != audioPlayer.currentTrack.artists.length - 1}
+              <button
+                onclick={() => {
+                  goto(resolve(`/(app)/(authed)/artist/[id]`, { id: artist.id }));
+                  onclose();
+                }}
+                class={[shouldHaveComma && 'mr-1']}
+              >
+                {artist.name}{#if shouldHaveComma},{/if}
+              </button>
+            {/each}
+          </div>
+          <button
+            onclick={() => {
+              goto(
+                resolve(`/(app)/(authed)/album/[id]`, {
+                  id: audioPlayer.currentTrack!.album.id
+                })
+              );
+              onclose();
+            }}
+            class="text-on-surface-variant mt-1 block w-full truncate text-base"
+          >
+            {audioPlayer.currentTrack.album.title}
+          </button>
+        </div>
+      {/key}
+    {/if}
+  </div>
+{/snippet}
+
 <div
+  id="fullscreen-player"
   class="bg-surface fixed inset-0 z-100 flex flex-col"
   in:fly={{ y: 100, duration: 300, easing: cubicOut }}
   out:fly={{ y: 100, duration: 300, easing: cubicOut }}
 >
   <!-- Header -->
   <div class="z-10 flex items-center justify-between p-4 pb-0">
-    <!-- Left: queue toggle (desktop) + playlist info (mobile) -->
+    <!-- Left: queue toggle (desktop) + playing context (mobile) -->
     <div class="flex items-center max-sm:max-w-1/3">
       <button
         onclick={toggleQueue}
@@ -251,23 +338,17 @@
       >
         <RoundQueueMusic />
       </button>
-      {#if audioPlayer.playlistInfo}
-        <button
-          onclick={() => {
-            const url =
-              audioPlayer.playlistInfo?.id === 'favourites'
-                ? resolve(`/(app)/(authed)/favourite`)
-                : resolve(`/(app)/(authed)/playlist/[id]`, { id: audioPlayer.playlistInfo!.id });
-            goto(url);
-            onclose();
-          }}
+      {#if audioPlayer.playbackContext && contextHref}
+        <a
+          href={contextHref}
+          onclick={onclose}
           class="text-on-surface-variant line-clamp-1 text-sm tracking-wide sm:hidden"
           use:vibrate
-          title={audioPlayer.playlistInfo.title}
+          title={audioPlayer.playbackContext.title}
         >
           <RoundPlaylistPlay class="inline align-top text-lg" />
-          {audioPlayer.playlistInfo.title}
-        </button>
+          {audioPlayer.playbackContext.title}
+        </a>
       {/if}
     </div>
 
@@ -277,7 +358,7 @@
       Now Playing
     </div>
 
-    <!-- Right: lyrics toggle (desktop) + close -->
+    <!-- Right: lyrics toggle (desktop), queue toggle (mobile) + close -->
     <div class="flex items-center gap-1">
       <button
         onclick={toggleLyrics}
@@ -307,7 +388,7 @@
       <Pane
         bind:this={queuePane}
         defaultSize={0}
-        minSize={15}
+        minSize={20}
         maxSize={40}
         collapsible={true}
         collapsedSize={0}
@@ -317,64 +398,14 @@
         class="min-h-0 min-w-0 overflow-hidden"
       >
         <div class="bg-surface z-10 flex h-full w-full flex-col rounded-tr-xl pb-4 pl-4">
-          <div
-            bind:this={queueListEl}
-            class="bg-surface-container/60 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto rounded-xl p-2"
-          >
-            {#if audioPlayer.playlistInfo}
-              <button
-                onclick={() => {
-                  const url =
-                    audioPlayer.playlistInfo?.id === 'favourites'
-                      ? resolve(`/(app)/(authed)/favourite`)
-                      : resolve(`/(app)/(authed)/playlist/[id]`, {
-                          id: audioPlayer.playlistInfo!.id
-                        });
-                  goto(url);
-                  onclose();
-                }}
-                class="text-on-surface-variant line-clamp-1 flex-none text-sm tracking-wide"
-                use:vibrate
-                title={audioPlayer.playlistInfo.title}
-              >
-                <RoundPlaylistPlay class="inline align-top text-lg" />
-                {audioPlayer.playlistInfo.title}
-              </button>
+          <div class="bg-surface-container/60 flex min-h-0 flex-1 flex-col rounded-xl">
+            {#if audioPlayer.fullScreenQueueOpen}
+              <Queue
+                onsave={() => (saveModalOpen = true)}
+                onclear={() => (clearModalOpen = true)}
+                onnavigate={onclose}
+              />
             {/if}
-            {#each audioPlayer.queueContext as track, index (track.id)}
-              {@const isActive = index === audioPlayer.queueContextIndex}
-              <button
-                data-active={isActive}
-                onclick={() => audioPlayer.playAtIndex(index)}
-                title={track.title}
-                class={[
-                  'flex items-center gap-2 rounded-xl p-2 text-left transition-colors duration-200',
-                  isActive
-                    ? 'bg-primary/15 text-primary'
-                    : 'text-on-surface hover:bg-surface-container-low'
-                ]}
-                use:vibrate
-              >
-                <div class="size-10 flex-none overflow-clip rounded-lg">
-                  <AlbumImage album={track.album} maxSize="s" />
-                </div>
-                <div
-                  class={[
-                    'flex min-w-0 flex-1 flex-col',
-                    isActive ? 'text-primary' : 'text-on-surface'
-                  ]}
-                >
-                  <span class="truncate text-sm font-bold">
-                    {track.title}
-                  </span>
-                  <span class="truncate text-xs font-medium">
-                    {sortArtists(track.artists, track.album.albumArtist.name)
-                      .map((a) => a.name)
-                      .join(', ')}
-                  </span>
-                </div>
-              </button>
-            {/each}
           </div>
         </div>
       </Pane>
@@ -391,56 +422,81 @@
           class="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full opacity-15 motion-reduce:hidden"
         />
 
-        <div class="flex flex-1 flex-col items-center justify-center">
-          <div class="flex w-full max-w-lg items-center">
+        <div class="flex min-h-0 flex-1 flex-col items-center justify-center max-sm:py-2">
+          <div class="flex w-full max-w-lg items-center max-sm:min-h-0 max-sm:flex-1">
             <!-- Vertical dot indicators — left outer side, mobile only -->
             <div
               class="bg-surface/50 absolute left-1 z-10 flex flex-col items-center justify-center gap-2 self-center rounded-full p-2 backdrop-blur-md sm:hidden"
             >
-              <button
-                onclick={() => {
-                  settling = true;
-                  mobileLyricsView = false;
-                }}
-                style="--a: {1 - clampedProgress}"
-                class={['dot w-1.5 flex-none rounded-full', settling && 'dot-settle']}
-                aria-label="Show album art"
-              ></button>
-              <button
-                onclick={() => {
-                  settling = true;
-                  mobileLyricsView = true;
-                }}
-                style="--a: {clampedProgress}"
-                class={['dot w-1.5 flex-none rounded-full', settling && 'dot-settle']}
-                aria-label="Show lyrics"
-              ></button>
+              {#each MOBILE_VIEWS as view, index (view)}
+                {#if view === 'art' || deviceInfo.isMobile.current}
+                  <button
+                    onclick={() => setMobileView(view)}
+                    style="--a: {dotActivity(index)}"
+                    class={['dot w-1.5 flex-none rounded-full', settling && 'dot-settle']}
+                    aria-label={view === 'art'
+                      ? 'Show album art'
+                      : view === 'lyrics'
+                        ? 'Show lyrics'
+                        : 'Show queue'}
+                  ></button>
+                {/if}
+              {/each}
             </div>
 
-            <div class="relative min-w-0 flex-1">
+            <div class="relative min-w-0 flex-1 max-sm:h-full">
               <div
                 bind:this={verticalSwiperEl}
                 role="region"
-                aria-label={mobileLyricsView
-                  ? 'Lyrics (swipe down for album art)'
-                  : 'Album art (swipe up for lyrics)'}
-                class="w-full max-sm:aspect-[1.4] max-sm:max-h-85 max-sm:overflow-y-clip max-sm:rounded-2xl max-sm:py-8"
+                aria-label={mobileView === 'art'
+                  ? 'Album art (swipe down for the queue, up for lyrics)'
+                  : mobileView === 'lyrics'
+                    ? 'Lyrics'
+                    : 'Queue'}
+                class="w-full max-sm:h-full max-sm:overflow-y-clip max-sm:rounded-2xl"
               >
-                <div class="v-swiper-wrapper">
-                  <!-- Slide 0: coverflow album art -->
-                  <div class="v-swiper-slide">
+                <div class="v-swiper-wrapper max-sm:h-full">
+                  {#if deviceInfo.isMobile.current}
+                    <!-- Slide 0: queue — mobile only -->
+                    <div class="v-swiper-slide relative flex flex-col pl-5 sm:hidden">
+                      <div class="min-h-0 flex-1 mask-b-from-90%">
+                        {#if mobileQueueMounted}
+                          <Queue
+                            compact
+                            onsave={() => (saveModalOpen = true)}
+                            onclear={() => (clearModalOpen = true)}
+                            onnavigate={onclose}
+                          />
+                        {/if}
+                      </div>
+                      <!-- Swipe area: the list itself scrolls instead of swiping -->
+                      <div
+                        class="flex h-7 flex-none items-center justify-center"
+                        aria-hidden="true"
+                      >
+                        <div class="bg-on-surface-variant/40 h-1 w-10 rounded-full"></div>
+                      </div>
+                    </div>
+                  {/if}
+
+                  <!-- Slide 1: coverflow album art (default) -->
+                  <div
+                    class="v-swiper-slide max-sm:flex max-sm:flex-col max-sm:items-center max-sm:justify-center max-sm:gap-6"
+                  >
                     <div
                       bind:this={swiperContainer}
-                      class="swiper fullscreen-swiper w-full max-w-lg"
+                      class="swiper fullscreen-swiper w-full max-w-lg max-sm:py-4"
                     >
                       <div class="swiper-wrapper items-center">
-                        {#each audioPlayer.queueContext as track, index (track.id)}
+                        {#each audioPlayer.entries as entry, index (entry.uid)}
                           <div class="swiper-slide">
-                            <div class="relative mx-auto aspect-square w-full max-w-70 sm:max-w-80">
+                            <div
+                              class="h-md:max-sm:max-w-60 h-sm:max-sm:max-w-48 relative mx-auto aspect-square w-full max-w-70 sm:max-w-80"
+                            >
                               <div
                                 class={[
                                   'bg-primary pointer-events-none absolute -inset-1 rounded-3xl blur-lg transition-all duration-500',
-                                  index === audioPlayer.queueContextIndex && !mobileLyricsView
+                                  index === audioPlayer.currentIndex && mobileView === 'art'
                                     ? 'opacity-25'
                                     : 'opacity-0'
                                 ]}
@@ -448,28 +504,41 @@
                               <div
                                 class={[
                                   'relative aspect-square w-full overflow-hidden rounded-2xl transition-all duration-300',
-                                  index !== audioPlayer.queueContextIndex && 'scale-90 opacity-40'
+                                  index !== audioPlayer.currentIndex && 'scale-90 opacity-40'
                                 ]}
                               >
-                                <AlbumImage album={track.album} />
+                                <AlbumImage album={entry.track.album} />
                               </div>
                             </div>
                           </div>
                         {/each}
                       </div>
                     </div>
+                    <div class="w-full sm:hidden">
+                      {@render trackInfo()}
+                    </div>
                   </div>
 
-                  <!-- Slide 1: lyrics — mobile only -->
                   {#if deviceInfo.isMobile.current}
-                    <div class="v-swiper-slide relative pl-4.5 sm:hidden">
-                      <div class="absolute inset-x-0 top-0 z-10 h-1/3"></div>
+                    <!-- Slide 2: lyrics — mobile only -->
+                    <div
+                      class="v-swiper-slide relative flex flex-col items-center justify-center sm:hidden"
+                    >
+                      <!-- Same box the lyrics had before the swiper filled the full height; the bottom padding fits the delay controls -->
+                      <div class="aspect-[1.4] max-h-85 w-full py-8 pl-4.5">
+                        <div class="absolute inset-x-0 top-0 z-10 h-1/3"></div>
+                        {#if mobileLyricsView}
+                          <Lyrics
+                            trackId={audioPlayer.currentTrack?.id ?? null}
+                            {currentTime}
+                            autoScroll={mobileLyricsView}
+                          />
+                        {/if}
+                      </div>
                       {#if mobileLyricsView}
-                        <Lyrics
-                          trackId={audioPlayer.currentTrack?.id ?? null}
-                          {currentTime}
-                          autoScroll={mobileLyricsView}
-                        />
+                        <div in:fade={{ duration: 100 }} class="mt-6 w-full">
+                          {@render trackInfo()}
+                        </div>
                       {/if}
                     </div>
                   {/if}
@@ -479,51 +548,8 @@
           </div>
 
           <!-- Track info -->
-          <div class="mt-4 h-24 w-full max-w-sm px-4 sm:mt-8">
-            {#if audioPlayer.currentTrack}
-              {#key audioPlayer.currentTrack.id}
-                <div
-                  class="absolute inset-x-0 text-center"
-                  in:fade|global={{ duration: 300, easing: quintOut, delay: 150 }}
-                  out:fade|global={{ duration: 200, easing: quintOut }}
-                >
-                  <MarqueeText indefinite speed={40} class="text-2xl">
-                    <h1 class="text-on-surface text-2xl font-bold">
-                      {audioPlayer.currentTrack.title}
-                    </h1>
-                  </MarqueeText>
-                  <div class="text-on-surface-variant truncate text-lg">
-                    {#each sortArtists(audioPlayer.currentTrack.artists, audioPlayer.currentTrack.album.albumArtist.name) as artist, index (artist.id)}
-                      {@const shouldHaveComma =
-                        audioPlayer.currentTrack.artists.length > 1 &&
-                        index != audioPlayer.currentTrack.artists.length - 1}
-                      <button
-                        onclick={() => {
-                          goto(resolve(`/(app)/(authed)/artist/[id]`, { id: artist.id }));
-                          onclose();
-                        }}
-                        class={[shouldHaveComma && 'mr-1']}
-                      >
-                        {artist.name}{#if shouldHaveComma},{/if}
-                      </button>
-                    {/each}
-                  </div>
-                  <button
-                    onclick={() => {
-                      goto(
-                        resolve(`/(app)/(authed)/album/[id]`, {
-                          id: audioPlayer.currentTrack!.album.id
-                        })
-                      );
-                      onclose();
-                    }}
-                    class="text-on-surface-variant mt-1 block w-full truncate text-base"
-                  >
-                    {audioPlayer.currentTrack.album.title}
-                  </button>
-                </div>
-              {/key}
-            {/if}
+          <div class="mt-8 w-full max-w-sm max-sm:hidden">
+            {@render trackInfo()}
           </div>
         </div>
 
@@ -614,6 +640,18 @@
       </Pane>
     {/if}
   </PaneGroup>
+
+  {#if saveModalOpen}
+    <div class="absolute inset-0 z-50">
+      <SaveQueueModal {user} onclose={() => (saveModalOpen = false)} onnavigate={onclose} />
+    </div>
+  {/if}
+
+  {#if clearModalOpen}
+    <div class="absolute inset-0 z-50">
+      <ClearQueueModal onclose={() => (clearModalOpen = false)} />
+    </div>
+  {/if}
 </div>
 
 <style lang="postcss">

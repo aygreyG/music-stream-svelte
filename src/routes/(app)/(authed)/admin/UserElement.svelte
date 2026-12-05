@@ -45,13 +45,13 @@
   }}
 >
   <input
-    class="focus-visible:ring-primary w-1/2 rounded-[10px] border-none bg-transparent px-2 py-1 outline-hidden transition-all focus-visible:ring-2"
+    class="focus-visible:ring-primary w-1/2 rounded-lg border-none bg-transparent px-2 py-1 outline-hidden transition-all focus-visible:ring-2"
     type="text"
     bind:value={username}
     name="username"
   />
   <input
-    class="focus-visible:ring-primary w-1/2 rounded-[10px] border-none bg-transparent px-2 py-1 outline-hidden transition-all focus-visible:ring-2"
+    class="focus-visible:ring-primary w-1/2 rounded-lg border-none bg-transparent px-2 py-1 outline-hidden transition-all focus-visible:ring-2"
     type="email"
     bind:value={email}
     name="email"
@@ -67,7 +67,7 @@
   </label>
   <input type="hidden" name="id" value={user.id} />
   <button
-    class="w-36 rounded-[10px] bg-emerald-600 px-2 py-1 font-semibold text-white transition-all hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-emerald-600"
+    class="btn btn-sm btn-filled w-36 rounded-lg"
     type="submit"
     disabled={user.username === username &&
       user.email === email &&
@@ -76,11 +76,7 @@
   >
     Update
   </button>
-  <button
-    class="w-36 rounded-[10px] bg-rose-600 px-2 py-1 font-semibold text-white transition-all hover:bg-rose-700"
-    formaction="?/delete"
-    use:vibrate
-  >
+  <button class="btn btn-sm btn-danger w-36 rounded-lg" formaction="?/delete" use:vibrate>
     {#if deleteClicked}
       <div in:fade>Sure?</div>
     {:else}

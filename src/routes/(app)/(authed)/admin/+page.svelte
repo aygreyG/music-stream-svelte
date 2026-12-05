@@ -173,7 +173,7 @@
           <div class="flex items-center justify-between">
             <div class="font-bold">{task.label}</div>
             <button
-              class="bg-tertiary text-on-tertiary enabled:hover:bg-tertiary/80 rounded-full px-4 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+              class="btn btn-tertiary"
               onclick={() => (showModal = task)}
               disabled={taskState?.status === 'running' || isAnyTaskRunning}
               use:vibrate
@@ -238,29 +238,15 @@
       >
         <label>
           <div class="text-sm font-bold">Username</div>
-          <input
-            class="focus-visible:ring-primary w-full rounded-xl border-none bg-zinc-600/20 px-2 py-1 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
-            name="username"
-            required
-          />
+          <input class="input" name="username" required />
         </label>
         <label>
           <div class="text-sm font-bold">Email</div>
-          <input
-            class="focus-visible:ring-primary w-full rounded-xl border-none bg-zinc-600/20 px-2 py-1 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
-            type="email"
-            name="email"
-            required
-          />
+          <input class="input" type="email" name="email" required />
         </label>
         <label>
           <div class="text-sm font-bold">Password</div>
-          <input
-            class="focus-visible:ring-primary w-full rounded-xl border-none bg-zinc-600/20 px-2 py-1 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
-            type="password"
-            name="password"
-            required
-          />
+          <input class="input" type="password" name="password" required />
         </label>
         <label class="flex gap-2">
           <div class="text-sm font-bold">Admin</div>
@@ -271,12 +257,7 @@
             id="admin"
           />
         </label>
-        <button
-          class="bg-primary hover:bg-primary/80 disabled:hover:bg-primary text-on-primary mt-2 w-full self-center rounded-md px-4 py-1 font-semibold transition-colors disabled:opacity-50"
-          type="submit"
-          use:vibrate
-          disabled={loading}
-        >
+        <button class="btn btn-filled mt-2 w-full" type="submit" use:vibrate disabled={loading}>
           {#if loading}
             <div class="flex items-center justify-center">
               <RoundRefresh class="animate-spin text-xl" />
@@ -433,15 +414,11 @@
             <div class="font-bold">{showModal.label}</div>
 
             <div class="flex gap-2">
-              <button
-                class="rounded-full bg-gray-500 px-4 py-2 font-semibold text-white transition-colors hover:bg-gray-600"
-                onclick={() => (showModal = null)}
-                use:vibrate
-              >
+              <button class="btn btn-text" onclick={() => (showModal = null)} use:vibrate>
                 Cancel
               </button>
               <button
-                class="bg-tertiary text-on-tertiary enabled:hover:bg-tertiary/80 rounded-full px-4 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                class="btn btn-tertiary"
                 onclick={() => {
                   fetch(`/api/admin/task/${showModal!.taskId}`, {
                     method: 'PUT'

@@ -61,14 +61,9 @@
     albumArtLoading = false;
 
     if (response.ok) {
-      // Handling if the currently playing track is from the same album
-      if (audioPlayer.currentTrack && audioPlayer.currentTrack.album.id === album.id) {
-        const responseJson = await response.json();
-        audioPlayer.currentTrack.album = {
-          ...audioPlayer.currentTrack.album,
-          albumArtId: responseJson.albumArtInfo.albumArtId
-        };
-      }
+      // Updating the album art of the queued tracks from the same album
+      const responseJson = await response.json();
+      audioPlayer.updateAlbum(album.id, { albumArtId: responseJson.albumArtInfo.albumArtId });
 
       await invalidate('album:art');
     }
@@ -91,16 +86,9 @@
         return async ({ update, result }) => {
           await update();
           if (result.type === 'success') {
-            if (
-              audioPlayer.currentTrack &&
-              audioPlayer.currentTrack.album.id === album.id &&
-              result?.data?.albumArtInfo
-            ) {
+            if (result?.data?.albumArtInfo) {
               const responseData = result.data.albumArtInfo as Record<string, string>;
-              audioPlayer.currentTrack.album = {
-                ...audioPlayer.currentTrack.album,
-                albumArtId: responseData.albumArtId
-              };
+              audioPlayer.updateAlbum(album.id, { albumArtId: responseData.albumArtId });
             }
           }
 

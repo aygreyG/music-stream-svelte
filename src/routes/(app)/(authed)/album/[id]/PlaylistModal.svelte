@@ -80,7 +80,7 @@
           <input type="hidden" name="playlistid" value={playlist.id} />
           <input type="hidden" name="trackid" value={track.id} />
           <button type="submit" class="group" use:vibrate>
-            {#if playlist.tracks.some((t) => t.id === track.id)}
+            {#if playlist.tracks.some((t) => t.trackId === track.id)}
               <input type="hidden" name="remove" value={true} />
               <HeartFill class="hover:text-primary text-on-primary text-2xl transition-colors" />
             {:else}

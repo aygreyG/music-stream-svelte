@@ -4,12 +4,13 @@
   import { fade, fly } from 'svelte/transition';
 
   import { resolve } from '$app/paths';
-  import scroll from '$lib/actions/scroll.svelte';
   import { vibrate } from '$lib/actions/vibrate';
   import AlbumImage from '$lib/components/AlbumImage.svelte';
+  import CollectionLayout from '$lib/components/CollectionLayout.svelte';
   import TrackRow from '$lib/components/TrackRow.svelte';
   import { getExpressiveScheme, schemeToCSS } from '$lib/materialColors';
   import { ROLE } from '$lib/shared/consts';
+  import type { PlaybackContext } from '$lib/states/audioPlayer.svelte';
 
   import RoundEdit from '~icons/ic/round-edit';
   import AlbumIcon from '~icons/iconamoon/music-album';
@@ -46,7 +47,13 @@
     };
   });
 
-  let scrolled = $state(false);
+  let queueTracks = $derived(data.album.tracks.map((t) => ({ ...t, album: data.album })));
+
+  let playbackContext = $derived<PlaybackContext>({
+    type: 'album',
+    id: data.album.id,
+    title: data.album.title
+  });
   let schemeStyle = $state('');
 
   $effect(() => {
@@ -76,70 +83,66 @@
       </div>
     {/if}
     <div class="to-surface flex h-full flex-col bg-radial from-transparent from-60%">
-      <div
-        class={[
-          '@container flex items-center justify-start gap-4 p-4 transition-shadow max-sm:pb-2',
-          scrolled && 'shadow-md'
-        ]}
-        in:fade|global={{ duration: 500, easing: cubicInOut }}
-      >
-        <div class="group size-24 flex-none overflow-clip rounded-md @md:size-32 @xl:size-40">
-          <AlbumImage key={data.album.updatedAt.toISOString()} album={data.album} />
-          {#if data.user?.role !== ROLE.USER}
-            <div
-              class="bg-surface-dim/80 absolute bottom-0 left-0 flex gap-2 rounded-tr-md rounded-bl-md backdrop-blur-xs transition-all group-hover:opacity-100 focus-within:opacity-100 sm:opacity-0"
-            >
-              <button
-                use:vibrate
-                onclick={() => (editModalOpen = true)}
-                aria-label="Edit album art"
+      <CollectionLayout tracks={queueTracks} context={playbackContext}>
+        {#snippet image()}
+          <div class="group h-full w-full">
+            <AlbumImage key={data.album.updatedAt.toISOString()} album={data.album} />
+            {#if data.user?.role !== ROLE.USER}
+              <!-- Fades out while the header collapses -->
+              <div
+                class="pointer-events-none absolute inset-0 *:pointer-events-auto"
+                style="opacity: max(0, 1 - var(--p, 0) * 2)"
               >
-                <RoundEdit
-                  class="text-primary/70 hover:text-primary p-1 text-3xl transition-colors"
-                />
-              </button>
+                <div
+                  class="bg-surface-dim/80 absolute bottom-0 left-0 flex gap-2 rounded-tr-md rounded-bl-md backdrop-blur-xs transition-all group-hover:opacity-100 focus-within:opacity-100 sm:opacity-0"
+                >
+                  <button
+                    use:vibrate
+                    onclick={() => (editModalOpen = true)}
+                    aria-label="Edit album art"
+                  >
+                    <RoundEdit
+                      class="text-primary/70 hover:text-primary p-1 text-3xl transition-colors"
+                    />
+                  </button>
+                </div>
+              </div>
+            {/if}
+          </div>
+        {/snippet}
+        {#snippet title()}
+          {data.album.title}
+        {/snippet}
+        {#snippet subtitle()}
+          <a
+            class="font-semibold hover:underline"
+            href={resolve(`/(app)/(authed)/artist/[id]`, { id: data.album.albumArtistId })}
+            use:vibrate
+          >
+            {data.album.albumArtist.name}
+          </a>
+        {/snippet}
+        {#snippet details()}
+          {#if data.album.releaseDate}
+            <div>
+              {data.album.releaseDate}
             </div>
           {/if}
-        </div>
-        <div class="flex min-w-0 flex-col">
-          <div class="text-2xl font-bold @md:text-3xl">
-            {data.album.title}
-          </div>
-          <div class="flex flex-col text-sm @xl:text-base">
-            <a
-              class="font-semibold hover:underline"
-              href={resolve(`/(app)/(authed)/artist/[id]`, { id: data.album.albumArtistId })}
-              use:vibrate
-            >
-              {data.album.albumArtist.name}
-            </a>
-            {#if data.album.releaseDate}
-              <div>
-                {data.album.releaseDate}
-              </div>
-            {/if}
-            {#if data.tags}
-              <div class="flex w-full gap-1.5 overflow-x-auto py-1 pr-6">
-                {#each data.tags as tag (tag.id)}
-                  <a
-                    href={resolve(`/(app)/(authed)/tag/[id]`, { id: tag.id })}
-                    class="bg-primary/20 hover:bg-primary/30 text-primary h-fit rounded-md px-1.5 py-0.5 text-xs whitespace-nowrap transition-colors"
-                    use:vibrate
-                  >
-                    {tag.name}
-                  </a>
-                {/each}
-              </div>
-            {/if}
-          </div>
-        </div>
-      </div>
+          {#if data.tags}
+            <div class="flex w-full gap-1.5 overflow-x-auto py-1 pr-6">
+              {#each data.tags as tag (tag.id)}
+                <a
+                  href={resolve(`/(app)/(authed)/tag/[id]`, { id: tag.id })}
+                  class="bg-primary/20 hover:bg-primary/30 text-primary h-fit rounded-md px-1.5 py-0.5 text-xs whitespace-nowrap transition-colors"
+                  use:vibrate
+                >
+                  {tag.name}
+                </a>
+              {/each}
+            </div>
+          {/if}
+        {/snippet}
 
-      <div
-        class="flex h-full flex-col overflow-auto"
-        use:scroll
-        onscrolltopchange={(e) => (scrolled = e.detail.scrollTop > 0)}
-      >
         {#each data.album.tracks as track, index (track.id)}
           {#if track.discNumber !== null && discInfo.multipleDiscs && (index === 0 || discInfo.discChangeIndexes.includes(index))}
             <div
@@ -160,7 +163,7 @@
             />
           </div>
         {/each}
-      </div>
+      </CollectionLayout>
     </div>
     {#if editModalOpen}
       <EditModal onclose={() => (editModalOpen = false)} album={data.album} />

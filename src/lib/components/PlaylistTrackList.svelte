@@ -59,26 +59,21 @@
 </script>
 
 <form
-  class="mt-0.5 mb-2 flex w-full justify-between rounded-xl border-none px-0.5"
+  class="mt-0.5 mb-2 flex w-full gap-2 px-0.5"
   onsubmit={(e) => {
     e.preventDefault();
     createPlaylist();
   }}
 >
   <input
-    class="focus-visible:ring-primary placeholder-on-surface/60 bg-surface-variant/40 w-full grow rounded-s-xl border-none p-3 outline-hidden transition-all focus-visible:ring-2"
+    class="input min-w-0 flex-1"
     type="text"
     autocomplete="off"
     placeholder="New playlist"
     bind:value={newPlaylistName}
     required
   />
-  <button
-    class="focus-visible:ring-primary bg-surface-variant/40 w-fit rounded-e-xl border-none px-2 py-1 outline-hidden transition-all focus-visible:ring-2"
-    type="submit"
-    use:vibrate
-    disabled={newPlaylistLoading}
-  >
+  <button class="btn btn-filled" type="submit" use:vibrate disabled={newPlaylistLoading}>
     {#if newPlaylistLoading}
       <RoundRefresh class="flex-none animate-spin text-xl" />
     {:else}
@@ -90,17 +85,15 @@
 <div class="flex flex-col gap-2">
   {#if user}
     {#each user.playlists as playlist (playlist.id)}
-      {@const isInPlaylist = playlist.tracks.some((t) => t.id === trackId)}
+      {@const isInPlaylist = playlist.tracks.some((t) => t.trackId === trackId)}
       <button
-        class="bg-surface-variant/40 hover:bg-on-surface/10 flex w-full items-center justify-between gap-1 rounded-xl p-3 pr-2 text-left transition-colors"
+        class="list-button"
         use:vibrate
         disabled={togglingPlaylistId === playlist.id}
         onclick={() => togglePlaylistTrack(playlist.id, isInPlaylist)}
       >
-        <div class="line-clamp-1 w-full">
-          {playlist.name}
-        </div>
-        <div class="text-xs font-semibold opacity-60">({playlist.tracks.length})</div>
+        <span class="line-clamp-1 flex-1">{playlist.name}</span>
+        <span class="text-xs font-semibold opacity-60">({playlist.tracks.length})</span>
         {#if togglingPlaylistId === playlist.id}
           <RoundRefresh class="flex-none animate-spin text-xl" />
         {:else if isInPlaylist}

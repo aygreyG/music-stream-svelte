@@ -303,9 +303,11 @@
             {/if}
             <button
               use:vibrate
-              class="bg-primary text-on-primary rounded-2xl px-4 py-2 text-sm font-bold"
-              type="submit">Apply</button
+              class="btn btn-filled text-sm font-semibold [--btn-size:--spacing(9)]"
+              type="submit"
             >
+              Apply
+            </button>
           </form>
         </div>
       </div>

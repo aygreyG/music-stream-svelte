@@ -52,7 +52,7 @@
           autofocus
           use:vibrate
           onclick={() => onclose?.()}
-          class="text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/30 flex shrink-0 items-center justify-center rounded-full p-1 transition-colors"
+          class="btn btn-sm btn-icon btn-ghost"
         >
           <RoundClose class="text-xl" />
         </button>

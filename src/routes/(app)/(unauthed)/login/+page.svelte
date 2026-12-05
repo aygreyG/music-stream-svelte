@@ -37,28 +37,14 @@
   >
     <label class="flex flex-col gap-1">
       <div class="text-sm font-bold">Username</div>
-      <input
-        class="focus-visible:ring-primary w-full rounded-xl border-none bg-zinc-600/20 px-2 py-1 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
-        name="username"
-        required
-      />
+      <input class="input" name="username" required />
     </label>
     <label class="flex flex-col gap-1">
       <div class="text-sm font-bold">Password</div>
-      <input
-        class="focus-visible:ring-primary w-full rounded-xl border-none bg-zinc-600/20 px-2 py-1 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
-        type="password"
-        name="password"
-        required
-      />
+      <input class="input" type="password" name="password" required />
     </label>
 
-    <button
-      class="bg-primary hover:bg-primary/80 disabled:hover:bg-primary text-on-primary mt-2 w-full self-center rounded-md px-4 py-1 font-semibold transition-colors disabled:opacity-50"
-      type="submit"
-      use:vibrate
-      disabled={loading}
-    >
+    <button class="btn btn-filled mt-2 w-full" type="submit" use:vibrate disabled={loading}>
       {#if loading}
         <div class="flex items-center justify-center">
           <RoundRefresh class="animate-spin text-xl" />

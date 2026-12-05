@@ -91,11 +91,7 @@
               <RoundPerson class="text-primary flex-none text-xl" />
               <span class="font-bold">Owner account exists already</span>
             </div>
-            <button
-              class="bg-error text-on-error enabled:hover:bg-error/80 flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold whitespace-nowrap transition-colors"
-              formaction="?/deleteowner"
-              use:vibrate
-            >
+            <button class="btn btn-danger" formaction="?/deleteowner" use:vibrate>
               <TrashFill class="text-base" />
               Delete account
             </button>
@@ -109,12 +105,7 @@
           <div class="flex flex-col gap-2 rounded-xl bg-zinc-600/20 p-4">
             <label class="flex flex-col gap-1">
               <div class="text-sm font-bold">Username</div>
-              <input
-                class="focus-visible:ring-primary w-full rounded-xl border-none bg-zinc-600/20 px-3 py-1.5 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
-                name="username"
-                autocomplete="off"
-                required
-              />
+              <input class="input" name="username" autocomplete="off" required />
             </label>
 
             <label class="flex flex-col gap-1">
@@ -122,23 +113,12 @@
                 Email
                 <div class="text-xs font-normal">(mainly used for MusicBrainz API requests)</div>
               </div>
-              <input
-                class="focus-visible:ring-primary w-full rounded-xl border-none bg-zinc-600/20 px-3 py-1.5 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
-                type="email"
-                name="email"
-                autocomplete="off"
-                required
-              />
+              <input class="input" type="email" name="email" autocomplete="off" required />
             </label>
 
             <label class="flex flex-col gap-1">
               <div class="text-sm font-bold">Password</div>
-              <input
-                class="focus-visible:ring-primary w-full rounded-xl border-none bg-zinc-600/20 px-3 py-1.5 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
-                type="password"
-                name="password"
-                required
-              />
+              <input class="input" type="password" name="password" required />
             </label>
           </div>
         {/if}
@@ -204,11 +184,7 @@
             scrolledToBottom && 'shadow-md-top'
           ]}
         >
-          <button
-            class="bg-primary text-on-primary enabled:hover:bg-primary/80 flex w-full items-center justify-center gap-2 rounded-full px-4 py-2 font-bold transition-colors disabled:opacity-50"
-            type="submit"
-            use:vibrate
-          >
+          <button class="btn btn-lg btn-filled w-full" type="submit" use:vibrate>
             <CheckBold class="text-xl" />
             Finish setup
           </button>

@@ -4,6 +4,8 @@ import prisma from '$lib/server/prisma.js';
 
 import type { Prisma } from '../../../../../generated/prisma-client/client';
 
+const artistSelect = { select: { id: true, name: true } } as const;
+
 export const load = async ({ locals, params, setHeaders, depends }) => {
   depends('load:main');
   const { id } = params;
@@ -17,37 +19,27 @@ export const load = async ({ locals, params, setHeaders, depends }) => {
       id: true,
       name: true,
       tracks: {
+        orderBy: { position: 'asc' },
         select: {
-          id: true,
-          title: true,
-          trackNumber: true,
-          length: true,
-          artists: {
-            select: {
-              id: true,
-              name: true
-            }
-          },
-          album: {
+          track: {
             select: {
               id: true,
               title: true,
-              albumArtId: true,
-              albumArt: true,
-              albumArtist: {
-                select: {
-                  id: true,
-                  name: true
-                }
-              },
-              tracks: {
+              trackNumber: true,
+              length: true,
+              artists: artistSelect,
+              album: {
                 select: {
                   id: true,
                   title: true,
-                  artists: {
+                  albumArtId: true,
+                  albumArt: true,
+                  albumArtist: artistSelect,
+                  tracks: {
                     select: {
                       id: true,
-                      name: true
+                      title: true,
+                      artists: artistSelect
                     }
                   }
                 }
@@ -63,6 +55,8 @@ export const load = async ({ locals, params, setHeaders, depends }) => {
     return error(404, 'Playlist not found');
   }
 
+  const tracks = playlist.tracks.map((t) => t.track);
+
   const albumSet: Prisma.AlbumGetPayload<{
     select: {
       id: true;
@@ -71,7 +65,7 @@ export const load = async ({ locals, params, setHeaders, depends }) => {
     };
   }>[] = [];
 
-  for (const track of playlist.tracks) {
+  for (const track of tracks) {
     if (!albumSet.find((a) => a.id === track.album.id)) {
       albumSet.push(track.album);
     }
@@ -86,8 +80,8 @@ export const load = async ({ locals, params, setHeaders, depends }) => {
   }
 
   return {
-    playlist,
+    playlist: { ...playlist, tracks },
     albumSet,
-    title: `Playlist${playlist ? ` - ${playlist.name}` : ''}`
+    title: `Playlist - ${playlist.name}`
   };
 };
