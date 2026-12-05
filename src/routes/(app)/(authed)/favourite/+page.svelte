@@ -2,10 +2,10 @@
   import { flip } from 'svelte/animate';
   import { fade } from 'svelte/transition';
 
-  import scroll from '$lib/actions/scroll.svelte';
+  import CollectionLayout from '$lib/components/CollectionLayout.svelte';
   import PlaylistImage from '$lib/components/PlaylistImage.svelte';
   import TrackRow from '$lib/components/TrackRow.svelte';
-  import { getAudioPlayer } from '$lib/states/audioPlayer.svelte.js';
+  import { getAudioPlayer, type PlaybackContext } from '$lib/states/audioPlayer.svelte';
 
   import HeartFill from '~icons/iconamoon/heart-fill';
 
@@ -16,47 +16,36 @@
   }
 
   let { data }: Props = $props();
-  let scrolled = $state(false);
   const audioPlayer = getAudioPlayer();
+  const playbackContext: PlaybackContext = {
+    type: 'favourites',
+    id: 'favourites',
+    title: 'Favourites'
+  };
 </script>
 
 <div class="flex h-full w-full flex-col">
-  <div
-    class={[
-      'flex items-center justify-center gap-6 p-4 transition-shadow md:justify-start',
-      scrolled && 'shadow-md'
-    ]}
-    in:fade|global={{ duration: 250 }}
-  >
-    <div
-      class="flex h-32 w-32 flex-none items-center justify-center overflow-clip rounded-md md:h-40 md:w-40 xl:h-48 xl:w-48"
-    >
-      {#if data.albumSet.length > 0}
-        <PlaylistImage albumSet={data.albumSet} />
-      {:else}
-        <div
-          class="bg-surface-variant/40 flex h-full w-full items-center justify-center rounded-md"
-        >
-          <HeartFill class="text-primary text-4xl" />
-        </div>
-      {/if}
-    </div>
-
-    <div class="flex flex-col items-start justify-center gap-1">
-      <div class="text-2xl">Favourites</div>
+  <CollectionLayout tracks={data.favouriteTracks} context={playbackContext}>
+    {#snippet image()}
+      <div class="flex h-full w-full items-center justify-center">
+        {#if data.albumSet.length > 0}
+          <PlaylistImage albumSet={data.albumSet} />
+        {:else}
+          <div class="bg-surface-variant/40 flex h-full w-full items-center justify-center">
+            <HeartFill class="text-primary text-4xl" />
+          </div>
+        {/if}
+      </div>
+    {/snippet}
+    {#snippet title()}
+      Favourites
+    {/snippet}
+    {#snippet subtitle()}
       {#if data.favouriteTracks.length > 0}
-        <div class="text-sm">
-          {data.favouriteTracks.length} track{data.favouriteTracks.length !== 1 ? 's' : ''}
-        </div>
+        {data.favouriteTracks.length} track{data.favouriteTracks.length !== 1 ? 's' : ''}
       {/if}
-    </div>
-  </div>
+    {/snippet}
 
-  <div
-    class="flex h-full flex-col overflow-auto"
-    use:scroll
-    onscrolltopchange={(e) => (scrolled = e.detail.scrollTop > 0)}
-  >
     {#each data.favouriteTracks as track, index (track.id)}
       <div
         class={['w-full flex-none', index === data.favouriteTracks.length - 1 && 'pb-2']}
@@ -64,10 +53,7 @@
       >
         <TrackRow
           handleClick={() => {
-            audioPlayer.playTrack(data.favouriteTracks, index, true, {
-              title: 'Favourites',
-              id: 'favourites'
-            });
+            audioPlayer.playTrack(data.favouriteTracks, index, true, playbackContext);
           }}
           {track}
           user={data.user}
@@ -79,5 +65,5 @@
         You haven't added any favourites yet. Use the heart icon on any track to add it here.
       </div>
     {/each}
-  </div>
+  </CollectionLayout>
 </div>

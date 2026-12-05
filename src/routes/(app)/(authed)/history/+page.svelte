@@ -217,7 +217,7 @@
       >
         <input type="hidden" name="cursorId" value={sessions[sessions.length - 1].id} />
         <button
-          class="bg-surface-container hover:bg-surface-container/60 relative rounded-full px-6 py-2 font-semibold transition-colors"
+          class="btn btn-tonal"
           type="submit"
           use:vibrate
           in:fly|global={{ duration: 500, x: -20, easing: quintOut, delay: 400 }}

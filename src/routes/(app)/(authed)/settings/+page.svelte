@@ -75,7 +75,7 @@
               autocomplete="username"
               id="username"
               value={data.user?.username}
-              class="focus-visible:ring-primary w-full rounded-xl border-none bg-zinc-600/20 py-1 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
+              class="input"
               name="username"
               required
             />
@@ -86,18 +86,13 @@
               id="email"
               autocomplete="email"
               value={data.user?.email}
-              class="focus-visible:ring-primary w-full rounded-xl border-none bg-zinc-600/20 py-1 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
+              class="input"
               type="email"
               name="email"
               required
             />
           </label>
-          <button
-            class="bg-primary text-on-primary hover:bg-primary/80 disabled:bg-primary mt-2 w-full self-center rounded-md px-4 py-1 font-semibold transition-colors disabled:opacity-50"
-            type="submit"
-            use:vibrate
-            disabled={loading}
-          >
+          <button class="btn btn-filled mt-2 w-full" type="submit" use:vibrate disabled={loading}>
             {#if loading}
               <div class="flex items-center justify-center">
                 <RoundRefresh class="animate-spin text-xl" />
@@ -132,7 +127,7 @@
               autocomplete="current-password"
               type="password"
               id="currentpassword"
-              class="focus-visible:ring-primary w-full rounded-xl border-none bg-zinc-600/20 py-1 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
+              class="input"
               name="currentpassword"
               required
             />
@@ -142,7 +137,7 @@
             <input
               id="newpassword"
               autocomplete="new-password"
-              class="focus-visible:ring-primary w-full rounded-xl border-none bg-zinc-600/20 py-1 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
+              class="input"
               type="password"
               name="newpassword"
               required
@@ -153,7 +148,7 @@
             <input
               id="repeatpassword"
               autocomplete="new-password"
-              class="focus-visible:ring-primary w-full rounded-xl border-none bg-zinc-600/20 py-1 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
+              class="input"
               type="password"
               name="repeatpassword"
               required
@@ -162,12 +157,7 @@
           {#if form?.error && form.action === 'changepassword'}
             <div class="text-sm font-bold text-red-500">{form.error}</div>
           {/if}
-          <button
-            class="bg-primary text-on-primary hover:bg-primary/80 disabled:bg-primary mt-2 w-full self-center rounded-md px-4 py-1 font-semibold transition-colors disabled:opacity-50"
-            type="submit"
-            use:vibrate
-            disabled={loading}
-          >
+          <button class="btn btn-filled mt-2 w-full" type="submit" use:vibrate disabled={loading}>
             {#if loading}
               <div class="flex items-center justify-center">
                 <RoundRefresh class="animate-spin text-xl" />
@@ -184,7 +174,7 @@
       <div class="flex w-full flex-col gap-2 p-4">
         <div class="text-sm font-bold">Playback errors</div>
         <select
-          class="focus-visible:ring-primary focus-within:ring-primary w-full rounded-xl border-none bg-zinc-600/20 py-1 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
+          class="input"
           onchange={(e) => {
             const value = (e.target as HTMLSelectElement).value as typeof playbackErrorMode;
             localStorage.setItem('playback-error-mode', value);
@@ -203,7 +193,7 @@
       <div class="flex w-full flex-col gap-2 p-4">
         <div class="text-sm font-bold">Choose a color scheme for the app</div>
         <select
-          class="focus-visible:ring-primary focus-within:ring-primary w-full rounded-xl border-none bg-zinc-600/20 py-1 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
+          class="input"
           onchange={(e) => {
             const value = (e.target as HTMLSelectElement).value;
             localStorage.setItem('schemeType', value);
@@ -223,7 +213,7 @@
 
         <div class="text-sm font-bold">Dark mode</div>
         <select
-          class="focus-visible:ring-primary focus-within:ring-primary w-full rounded-xl border-none bg-zinc-600/20 py-1 outline-hidden transition-all hover:bg-zinc-600/50 focus-visible:ring-2"
+          class="input"
           onchange={(e) => {
             const value = (e.target as HTMLSelectElement).value;
             if (value === 'auto') {
@@ -252,7 +242,7 @@
         <div class="flex items-center justify-center">
           <button
             onclick={() => (deleteClicked = true)}
-            class="w-full rounded-md bg-rose-600 px-4 py-1 font-semibold text-white transition-all"
+            class="btn btn-icon btn-danger"
             use:vibrate
           >
             <TrashFill class="text-2xl" />
@@ -274,19 +264,11 @@
 
         <div class="flex w-full items-center justify-center gap-4 max-sm:flex-col">
           <form method="POST" action="?/delete">
-            <button
-              type="submit"
-              class="rounded-3xl bg-rose-600 px-4 py-2 font-semibold text-white transition-all"
-              use:vibrate
-            >
+            <button type="submit" class="btn btn-danger" use:vibrate>
               Yes, delete my account
             </button>
           </form>
-          <button
-            class="bg-primary text-on-primary rounded-3xl px-4 py-2 font-semibold transition-all"
-            onclick={() => (deleteClicked = false)}
-            use:vibrate
-          >
+          <button class="btn btn-filled" onclick={() => (deleteClicked = false)} use:vibrate>
             No, keep my account
           </button>
         </div>

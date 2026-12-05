@@ -9,16 +9,16 @@ export type SignedInUser = Prisma.UserGetPayload<{
     createdAt: true;
     updatedAt: true;
     playlists: {
-      include: { tracks: true };
+      select: {
+        id: true;
+        name: true;
+        tracks: { select: { trackId: true } };
+      };
     };
     favouriteTracks: {
       select: { id: true };
     };
   };
-}>;
-
-export type PlaylistWithTracks = Prisma.PlaylistGetPayload<{
-  include: { tracks: { include: { album: true } } };
 }>;
 
 export type FolderNode = {

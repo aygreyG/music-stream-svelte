@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { toast } from 'svelte-sonner';
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
 
@@ -8,15 +9,17 @@
   import { vibrate } from '$lib/actions/vibrate';
   import { getExpressiveScheme, schemeToCSS } from '$lib/materialColors';
   import type { SignedInUser } from '$lib/shared/types';
-  import { getAudioPlayer } from '$lib/states/audioPlayer.svelte';
+  import { getAudioPlayer, undoAction } from '$lib/states/audioPlayer.svelte';
   import { deviceInfo } from '$lib/states/deviceInfo.svelte';
   import { getReadableTime, sortArtists } from '$lib/utils';
 
+  import RoundAddToQueue from '~icons/ic/round-add-to-queue';
   import RoundArchive from '~icons/ic/round-archive';
   import RoundMoreVert from '~icons/ic/round-more-vert';
   import RoundPauseCircleOutline from '~icons/ic/round-pause-circle-outline';
   import RoundPlayCircleFilled from '~icons/ic/round-play-circle-filled';
   import RoundPlaylistAdd from '~icons/ic/round-playlist-add';
+  import RoundQueuePlayNext from '~icons/ic/round-queue-play-next';
   import RoundRefresh from '~icons/ic/round-refresh';
   import Heart from '~icons/iconamoon/heart';
   import HeartFill from '~icons/iconamoon/heart-fill';
@@ -62,6 +65,7 @@
     listenedInformation?: ListenedType;
     handleClick?: () => void;
     button?: Snippet;
+    leading?: Snippet;
     showAlbumName?: boolean;
     showPlayState?: boolean;
     isMigrated?: boolean;
@@ -80,10 +84,13 @@
     handleClick = () => {
       player.playTrack(
         track.album.tracks.map((t) => ({ ...t, album: track.album })),
-        track.album.tracks.findIndex((t) => t.id === track.id)
+        track.album.tracks.findIndex((t) => t.id === track.id),
+        true,
+        { type: 'album', id: track.album.id, title: track.album.title }
       );
     },
     button,
+    leading,
     showAlbumName = true,
     showPlayState = true,
     isMigrated = false,
@@ -104,12 +111,10 @@
       const res = await fetch(`/api/favourite/${track.id}`, { method: 'POST' });
       if (res.ok) {
         const data = await res.json();
-        if (player.playlistInfo?.id === 'favourites') {
-          if (!data.favourited) {
-            player.removeFromQueue(track.id);
-          } else {
-            player.addToQueue(track);
-          }
+        if (!data.favourited) {
+          player.removeTrackFromContext(track.id, { type: 'favourites' });
+        } else {
+          player.addTrackToContext(track, { type: 'favourites' });
         }
         await invalidate('load:main');
       }
@@ -119,12 +124,10 @@
   }
 
   function handlePlaylistChange(playlistId: string, added: boolean) {
-    if (player.playlistInfo?.id === playlistId) {
-      if (added) {
-        player.addToQueue(track);
-      } else {
-        player.removeFromQueue(track.id);
-      }
+    if (added) {
+      player.addTrackToContext(track, { type: 'playlist', id: playlistId });
+    } else {
+      player.removeTrackFromContext(track.id, { type: 'playlist', id: playlistId });
     }
   }
 
@@ -136,9 +139,7 @@
       body: JSON.stringify({ trackId: track.id })
     });
     if (res.ok) {
-      if (player.playlistInfo?.id === currentPlaylistId) {
-        player.removeFromQueue(track.id);
-      }
+      player.removeTrackFromContext(track.id, { type: 'playlist', id: currentPlaylistId });
       await invalidate('load:main');
     }
   }
@@ -157,6 +158,24 @@
     const sortedArtists = sortArtists(track.artists, track.album.albumArtist.name);
 
     return [
+      {
+        label: 'Play next',
+        icon: RoundQueuePlayNext,
+        key: 'play-next',
+        onclick: () => {
+          const undo = player.playNextInQueue(track);
+          toast.info(`"${track.title}" will play next`, undoAction(undo));
+        }
+      },
+      {
+        label: 'Add to queue',
+        icon: RoundAddToQueue,
+        key: 'add-to-queue',
+        onclick: () => {
+          player.addToQueue(track);
+          toast.info(`Added "${track.title}" to queue`);
+        }
+      },
       {
         label: isFavourited ? 'Remove from favourites' : 'Add to favourites',
         icon: isFavourited ? HeartFill : Heart,
@@ -252,11 +271,17 @@
   class={[
     'group flex h-16 w-full flex-none cursor-default items-center rounded-md from-transparent via-zinc-600/10 to-transparent transition-colors select-none hover:bg-linear-to-r focus-visible:bg-linear-to-r',
     showPlayState && player.currentTrack?.id === track.id && 'bg-linear-to-r',
-    !indexed && 'px-4',
+    !indexed && (leading ? 'pr-4 pl-1' : 'px-4'),
     (!!user || hasButton) && 'pr-2'
   ]}
   style={schemeStyle}
 >
+  {#if leading}
+    <div class="w-8 flex-none">
+      {@render leading()}
+    </div>
+  {/if}
+
   {#if indexed}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->

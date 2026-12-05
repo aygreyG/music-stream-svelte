@@ -9,12 +9,17 @@ export const load = async ({ locals, setHeaders }) => {
       name: true,
       id: true,
       tracks: {
+        orderBy: { position: 'asc' },
         select: {
-          album: {
+          track: {
             select: {
-              id: true,
-              title: true,
-              albumArtId: true
+              album: {
+                select: {
+                  id: true,
+                  title: true,
+                  albumArtId: true
+                }
+              }
             }
           }
         }
@@ -32,7 +37,7 @@ export const load = async ({ locals, setHeaders }) => {
   }
 
   return {
-    playlists,
+    playlists: playlists.map((p) => ({ ...p, tracks: p.tracks.map((t) => t.track) })),
     title: 'Playlists'
   };
 };

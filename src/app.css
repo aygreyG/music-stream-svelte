@@ -97,6 +97,151 @@
   }
 }
 
+/*
+  Shared component styles, defined with @utility so they show up in IntelliSense and work with variants.
+  They are sorted together with Tailwind's own utilities, so plain utilities (pr-4, hidden, text-xl, ...)
+  can still override them. The modifiers only set custom properties to avoid depending on that order.
+*/
+
+/*
+  Pill shaped button that morphs into a rounded rectangle while pressed.
+  The radius is derived from the height instead of using rounded-full, because an infinite radius
+  can't be interpolated, so the press transition would snap instead of animating.
+  Set --btn-radius to give the button a different resting shape (e.g. a toggled state).
+*/
+@utility btn {
+  --btn-h: var(--btn-size, --spacing(10));
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: --spacing(1.5);
+  height: var(--btn-h);
+  padding-inline: var(--btn-padding, --spacing(4));
+  border-radius: var(--btn-radius, calc(var(--btn-h) / 2));
+  font-size: var(--btn-text, var(--text-base));
+  font-weight: var(--btn-weight, var(--font-weight-bold));
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  transition-property: border-radius, scale, color, background-color, filter, opacity;
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-out);
+
+  &:active:where(:not(:disabled)) {
+    scale: 0.95;
+    border-radius: calc(var(--btn-h) / 4);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+@utility btn-sm {
+  --btn-size: --spacing(8);
+  --btn-padding: --spacing(3);
+  --btn-text: var(--text-sm);
+  --btn-weight: var(--font-weight-semibold);
+  --btn-icon-text: var(--text-lg);
+}
+
+@utility btn-lg {
+  --btn-size: --spacing(12);
+  --btn-padding: --spacing(5);
+  --btn-text: var(--text-lg);
+}
+
+@utility btn-icon {
+  width: var(--btn-h);
+  padding-inline: 0;
+  font-size: var(--btn-icon-text, var(--text-xl));
+}
+
+@utility btn-filled {
+  @apply bg-primary text-on-primary;
+
+  &:hover:where(:not(:disabled)) {
+    @apply brightness-110;
+  }
+}
+
+@utility btn-tonal {
+  @apply bg-primary/15 text-primary;
+
+  &:hover:where(:not(:disabled)) {
+    @apply bg-primary/25;
+  }
+}
+
+@utility btn-text {
+  @apply text-primary;
+
+  &:hover:where(:not(:disabled)) {
+    @apply bg-primary/10;
+  }
+}
+
+/* Low emphasis, for secondary icon actions */
+@utility btn-ghost {
+  @apply text-on-surface-variant;
+
+  &:hover:where(:not(:disabled)) {
+    @apply text-primary bg-primary/10;
+  }
+}
+
+@utility btn-tertiary {
+  @apply bg-tertiary text-on-tertiary;
+
+  &:hover:where(:not(:disabled)) {
+    @apply brightness-110;
+  }
+}
+
+@utility btn-danger {
+  @apply bg-error text-on-error;
+
+  &:hover:where(:not(:disabled)) {
+    @apply brightness-110;
+  }
+}
+
+/* Text field and select, same height as a default .btn */
+@utility input {
+  @apply bg-surface-variant/40 text-on-surface placeholder:text-on-surface/60 focus-visible:ring-primary w-full rounded-xl border-none px-3 py-2 outline-hidden transition-[background-color,box-shadow] focus-visible:ring-2;
+
+  &:hover {
+    @apply bg-surface-variant/60;
+  }
+
+  /* Leaves room for the arrow of @tailwindcss/forms */
+  &:where(select) {
+    padding-right: --spacing(10);
+  }
+}
+
+/* Full width row button used for picking an item from a list, e.g. a playlist */
+@utility list-button {
+  @apply bg-surface-variant/40 text-on-surface flex w-full items-center gap-2 rounded-xl p-3 pr-2 text-left transition-[background-color,border-radius,opacity] duration-200;
+
+  &:hover:where(:not(:disabled)) {
+    @apply bg-on-surface/10;
+  }
+
+  &:active:where(:not(:disabled)) {
+    @apply rounded-lg;
+  }
+
+  &:disabled {
+    @apply opacity-60;
+  }
+}
+
+@utility section-label {
+  @apply text-on-surface-variant text-xs font-semibold tracking-wider uppercase;
+}
+
 /* Scrollbar Styles */
 ::-webkit-scrollbar {
   @apply h-1 w-1;

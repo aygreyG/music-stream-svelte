@@ -15,10 +15,7 @@
       </div>
     {/if}
   </div>
-  <a
-    class="group hover:text-primary focus-visible:text-primary bg-primary text-on-primary hover:bg-on-primary focus-visible:bg-on-primary flex items-center gap-1 rounded-xl p-2 transition-colors"
-    href={resolve('/')}
-  >
+  <a class="btn btn-filled group" href={resolve('/')}>
     <RoundKeyboardBackspace class="transition-transform group-hover:translate-x-1" />
     Back to homepage
   </a>

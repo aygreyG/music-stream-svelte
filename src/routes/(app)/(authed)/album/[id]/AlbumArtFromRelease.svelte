@@ -24,20 +24,16 @@
   </div>
   <div class="text-center">{release['artist-credit'].map((ac) => ac.artist.name).join(', ')}</div>
   <div>{release.title}</div>
-  <div class="m-2 flex overflow-clip rounded-full text-sm font-bold">
+  <div class="m-2 flex flex-wrap justify-center gap-1">
     <button
-      class="bg-primary text-on-primary hover:bg-primary/80 disabled:bg-primary/65 disabled:hover:bg-primary/65 py-2 pl-2 transition-all disabled:cursor-not-allowed disabled:opacity-80"
+      class="btn btn-sm btn-tonal"
       onclick={() => (showImage = true)}
       disabled={showImage}
       use:vibrate={{ mute: showImage }}
     >
       Show Image
     </button>
-    <button
-      class="bg-primary text-on-primary hover:bg-primary/80 py-2 pr-2 transition-all"
-      onclick={() => onchoose(release.id)}
-      use:vibrate
-    >
+    <button class="btn btn-sm btn-filled" onclick={() => onchoose(release.id)} use:vibrate>
       Choose Image
     </button>
   </div>

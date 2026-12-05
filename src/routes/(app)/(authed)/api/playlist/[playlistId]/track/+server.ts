@@ -1,5 +1,10 @@
 import { json } from '@sveltejs/kit';
 
+import {
+  appendTracksToPlaylist,
+  parseTrackIds,
+  reorderPlaylistTracks
+} from '$lib/server/playlists';
 import prisma from '$lib/server/prisma.js';
 
 export const POST = async ({ params, request, locals }) => {
@@ -9,38 +14,24 @@ export const POST = async ({ params, request, locals }) => {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  const body = await request.json();
-  const trackId = body.trackId;
+  const trackIds = parseTrackIds(await request.json());
 
-  if (!trackId) {
+  if (trackIds.length === 0) {
     return new Response('Missing trackId', { status: 400 });
   }
 
   const playlist = await prisma.playlist.findFirst({
-    where: { id: playlistId, userId: locals.user.id }
+    where: { id: playlistId, userId: locals.user.id },
+    select: { id: true }
   });
 
   if (!playlist) {
     return new Response('Playlist not found', { status: 404 });
   }
 
-  const trackExists = await prisma.track.findUnique({
-    where: { id: trackId },
-    select: { id: true }
-  });
+  const added = await appendTracksToPlaylist(playlistId, trackIds);
 
-  if (!trackExists) {
-    return new Response('Track not found', { status: 404 });
-  }
-
-  await prisma.playlist.update({
-    where: { id: playlistId },
-    data: {
-      tracks: { connect: { id: trackId } }
-    }
-  });
-
-  return json({ success: true });
+  return json({ success: true, added });
 };
 
 export const DELETE = async ({ params, request, locals }) => {
@@ -50,27 +41,50 @@ export const DELETE = async ({ params, request, locals }) => {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  const body = await request.json();
-  const trackId = body.trackId;
+  const trackIds = parseTrackIds(await request.json());
 
-  if (!trackId) {
+  if (trackIds.length === 0) {
     return new Response('Missing trackId', { status: 400 });
   }
 
   const playlist = await prisma.playlist.findFirst({
-    where: { id: playlistId, userId: locals.user.id }
+    where: { id: playlistId, userId: locals.user.id },
+    select: { id: true }
   });
 
   if (!playlist) {
     return new Response('Playlist not found', { status: 404 });
   }
 
-  await prisma.playlist.update({
-    where: { id: playlistId },
-    data: {
-      tracks: { disconnect: { id: trackId } }
-    }
+  await prisma.playlistTrack.deleteMany({
+    where: { playlistId, trackId: { in: trackIds } }
   });
+
+  return json({ success: true });
+};
+
+/** Reorders the playlist, `trackIds` must list every track of it */
+export const PATCH = async ({ params, request, locals }) => {
+  const { playlistId } = params;
+
+  if (!locals.user) {
+    return new Response('Unauthorized', { status: 401 });
+  }
+
+  const trackIds = parseTrackIds(await request.json());
+
+  const playlist = await prisma.playlist.findFirst({
+    where: { id: playlistId, userId: locals.user.id },
+    select: { id: true }
+  });
+
+  if (!playlist) {
+    return new Response('Playlist not found', { status: 404 });
+  }
+
+  if (!(await reorderPlaylistTracks(playlistId, trackIds))) {
+    return new Response('Track list does not match the playlist', { status: 409 });
+  }
 
   return json({ success: true });
 };

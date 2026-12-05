@@ -15,7 +15,7 @@
     showPlaybackErrorToast
   } from '$lib/playbackErrors';
   import type { SignedInUser } from '$lib/shared/types';
-  import { getAudioPlayer } from '$lib/states/audioPlayer.svelte';
+  import { getAudioPlayer, getContextHref } from '$lib/states/audioPlayer.svelte';
   import { sortArtists } from '$lib/utils';
 
   import RoundKeyboardArrowUp from '~icons/ic/round-keyboard-arrow-up';
@@ -60,10 +60,17 @@
   let listenedDuration = $state(0);
   let previousTime = $state(0);
   let previousTrackId: string;
+  let previousEntryUid: string;
   let trackStartedAt: string;
+  let lastEntry: { uid: string; trackId: string } | null = null;
   let seeking = $state(false);
   let bufferedRanges: SvelteMediaTimeRange[] = $state([]);
   let fullScreenOpen = $state(false);
+  let contextHref = $derived(
+    audioPlayer.playbackContext?.type !== 'album'
+      ? getContextHref(audioPlayer.playbackContext)
+      : null
+  );
   let trackInfoContainer: HTMLDivElement = $state(null!);
   let prevContainerWidth = 0;
 
@@ -207,12 +214,15 @@
         });
       }
 
+      const entryUid = audioPlayer.currentEntry!.uid;
       if (!previousTrackId) {
         previousTrackId = audioPlayer.currentTrack.id;
+        previousEntryUid = entryUid;
         trackStartedAt = new Date().toISOString();
-      } else if (previousTrackId !== audioPlayer.currentTrack.id && listenedDuration > 0.1) {
+      } else if (previousEntryUid !== entryUid && listenedDuration > 0.1) {
         sendListeningData(previousTrackId, listenedDuration, trackStartedAt);
         previousTrackId = audioPlayer.currentTrack.id;
+        previousEntryUid = entryUid;
         listenedDuration = 0;
         trackStartedAt = new Date().toISOString();
       }
@@ -298,6 +308,22 @@
       listenedDuration = 0;
       navigation.cancel();
     }
+  });
+
+  // The same track can be queued back to back, the src does not change then, so it has to be restarted manually
+  $effect(() => {
+    const entry = audioPlayer.currentEntry;
+    if (!entry) return;
+    if (
+      lastEntry &&
+      lastEntry.uid !== entry.uid &&
+      lastEntry.trackId === entry.track.id &&
+      player
+    ) {
+      player.currentTime = 0;
+      previousTime = 0;
+    }
+    lastEntry = { uid: entry.uid, trackId: entry.track.id };
   });
 
   $effect(() => {
@@ -433,24 +459,18 @@
                     <AlbumImage album={audioPlayer.currentTrack.album} maxSize="s" />
                   </a>
                   <div class="flex min-w-0 flex-col">
-                    {#if audioPlayer.playlistInfo}
-                      {@const playlistUrl =
-                        audioPlayer.playlistInfo.id === 'favourites'
-                          ? resolve(`/(app)/(authed)/favourite`)
-                          : resolve(`/(app)/(authed)/playlist/[id]`, {
-                              id: audioPlayer.playlistInfo.id
-                            })}
+                    {#if audioPlayer.playbackContext && contextHref}
                       <div class="flex items-center">
                         <RoundPlaylistPlay
                           class="text-on-surface-variant flex-none text-sm transition-colors duration-500"
                         />
                         <MarqueeText class="text-xs">
                           <a
-                            href={playlistUrl}
-                            title={audioPlayer.playlistInfo.title}
+                            href={contextHref}
+                            title={audioPlayer.playbackContext.title}
                             class="text-on-surface-variant pr-1 tracking-wide transition-colors duration-500 hover:underline"
                           >
-                            {audioPlayer.playlistInfo.title}
+                            {audioPlayer.playbackContext.title}
                           </a>
                         </MarqueeText>
                       </div>
@@ -541,6 +561,7 @@
 
 {#if fullScreenOpen && audioPlayer.currentTrack}
   <FullScreenPlayer
+    {user}
     onclose={() => (fullScreenOpen = false)}
     onstop={() => {
       fullScreenOpen = false;

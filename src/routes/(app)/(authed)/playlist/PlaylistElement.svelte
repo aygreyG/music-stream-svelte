@@ -12,23 +12,15 @@
   import type { Prisma } from '../../../../generated/prisma-client/client';
 
   interface Props {
-    playlist: Prisma.PlaylistGetPayload<{
-      select: {
-        name: true;
-        id: true;
-        tracks: {
-          select: {
-            album: {
-              select: {
-                id: true;
-                title: true;
-                albumArtId: true;
-              };
-            };
-          };
-        };
-      };
-    }>;
+    playlist: {
+      name: string;
+      id: string;
+      tracks: {
+        album: Prisma.AlbumGetPayload<{
+          select: { id: true; title: true; albumArtId: true };
+        }>;
+      }[];
+    };
     selected?: boolean;
   }
 

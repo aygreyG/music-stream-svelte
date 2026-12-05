@@ -107,7 +107,7 @@
     </select>
     <button
       type="submit"
-      class="bg-primary text-on-primary focus-visible:ring-primary/60 flex shrink-0 items-center justify-center rounded-full p-2 outline-hidden transition-all duration-200 hover:brightness-110 focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
+      class="btn btn-icon btn-filled"
       disabled={!searchString || loading}
       use:vibrate={{ mute: !searchString }}
     >
