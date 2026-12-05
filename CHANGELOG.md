@@ -1,3 +1,9 @@
+# [1.11.0-dev.1](https://github.com/aygreyG/music-stream-svelte/compare/v1.10.0...v1.11.0-dev.1) (2026-12-05)
+
+### Features
+
+- queue management and collapsing collection header ([#223](https://github.com/aygreyG/music-stream-svelte/issues/223)) ([281f8ca](https://github.com/aygreyG/music-stream-svelte/commit/281f8ca589050fe79395f2013fd32e5a049db424))
+
 # [1.10.0](https://github.com/aygreyG/music-stream-svelte/compare/v1.9.1...v1.10.0) (2026-09-26)
 
 ### Bug Fixes
