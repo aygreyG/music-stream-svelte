@@ -1,3 +1,9 @@
+# [1.11.0-dev.3](https://github.com/aygreyG/music-stream-svelte/compare/v1.11.0-dev.2...v1.11.0-dev.3) (2026-12-06)
+
+### Features
+
+- update artist and tag pages ([3381e48](https://github.com/aygreyG/music-stream-svelte/commit/3381e48258231b39a27234d8a12134b85bb8b24c))
+
 # [1.11.0-dev.2](https://github.com/aygreyG/music-stream-svelte/compare/v1.11.0-dev.1...v1.11.0-dev.2) (2026-12-06)
 
 ### Features
