@@ -27,8 +27,17 @@
     };
   });
 
-  const tierOf = (albumCount: number) =>
-    albumCount <= cuts.low ? 0 : albumCount <= cuts.high ? 1 : 2;
+  function tierOf(albumCount: number): 0 | 1 | 2 {
+    if (albumCount <= cuts.low) {
+      return 0;
+    }
+
+    if (albumCount <= cuts.high) {
+      return 1;
+    }
+
+    return 2;
+  }
 
   let filtered = $derived(
     data.tags.filter((tag) => tag.name.toLowerCase().includes(searchString.toLowerCase()))
