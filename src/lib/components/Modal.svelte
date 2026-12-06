@@ -3,7 +3,7 @@
   import { cubicIn, cubicOut } from 'svelte/easing';
   import { fade, fly } from 'svelte/transition';
 
-  import { vibrate } from '$lib/actions/vibrate';
+  import { vibrate } from '#lib/actions/vibrate.ts';
 
   import RoundClose from '~icons/ic/round-close';
 

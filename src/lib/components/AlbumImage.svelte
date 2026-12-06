@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ImageSize } from '$lib/shared/types';
+  import type { ImageSize } from '#lib/shared/types.ts';
 
   import type { Prisma } from '../../generated/prisma-client/client';
 

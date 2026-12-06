@@ -1,15 +1,14 @@
 <script lang="ts">
-  import type { SubmitFunction } from '@sveltejs/kit';
   import { onMount } from 'svelte';
   import { quintOut } from 'svelte/easing';
   import { SvelteSet } from 'svelte/reactivity';
   import { fly, slide } from 'svelte/transition';
 
-  import { enhance } from '$app/forms';
-  import { vibrate } from '$lib/actions/vibrate';
-  import TrackRow from '$lib/components/TrackRow.svelte';
-  import { getAudioPlayer } from '$lib/states/audioPlayer.svelte';
-  import { getReadableTime } from '$lib/utils';
+  import { enhance, type SubmitFunction } from '$app/forms';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import TrackRow from '#lib/components/TrackRow.svelte';
+  import { getAudioPlayer } from '#lib/states/audioPlayer.svelte.ts';
+  import { getReadableTime } from '#lib/utils.ts';
 
   import RoundArrowDropUp from '~icons/ic/round-arrow-drop-up';
   import RoundCalendarToday from '~icons/ic/round-calendar-today';

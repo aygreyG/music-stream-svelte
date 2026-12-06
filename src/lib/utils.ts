@@ -1,4 +1,4 @@
-import { deviceInfo } from '$lib/states/deviceInfo.svelte';
+import { deviceInfo } from '#lib/states/deviceInfo.svelte.ts';
 
 /** Transform seconds into a compact duration, e.g. "2h 5m" or "42 min" */
 export function getCompactDuration(seconds: number) {

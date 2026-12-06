@@ -7,16 +7,16 @@
   import { beforeNavigate, goto, invalidate } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { navigating, page } from '$app/state';
-  import { vibrate } from '$lib/actions/vibrate';
+  import { vibrate } from '#lib/actions/vibrate.ts';
   import {
     isIgnorablePlayError,
     mediaErrorDetail,
     resetPlaybackErrorToast,
     showPlaybackErrorToast
-  } from '$lib/playbackErrors';
-  import type { SignedInUser } from '$lib/shared/types';
-  import { getAudioPlayer, getContextHref } from '$lib/states/audioPlayer.svelte';
-  import { sortArtists } from '$lib/utils';
+  } from '#lib/playbackErrors.ts';
+  import type { SignedInUser } from '#lib/shared/types.ts';
+  import { getAudioPlayer, getContextHref } from '#lib/states/audioPlayer.svelte.ts';
+  import { sortArtists } from '#lib/utils.ts';
 
   import RoundKeyboardArrowUp from '~icons/ic/round-keyboard-arrow-up';
   import RoundPlaylistPlay from '~icons/ic/round-playlist-play';

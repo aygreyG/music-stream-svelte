@@ -4,13 +4,13 @@
   import { fade, fly } from 'svelte/transition';
 
   import { resolve } from '$app/paths';
-  import { vibrate } from '$lib/actions/vibrate';
-  import AlbumImage from '$lib/components/AlbumImage.svelte';
-  import CollectionLayout from '$lib/components/CollectionLayout.svelte';
-  import TrackRow from '$lib/components/TrackRow.svelte';
-  import { getExpressiveScheme, schemeToCSS } from '$lib/materialColors';
-  import { ROLE } from '$lib/shared/consts';
-  import type { PlaybackContext } from '$lib/states/audioPlayer.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import AlbumImage from '#lib/components/AlbumImage.svelte';
+  import CollectionLayout from '#lib/components/CollectionLayout.svelte';
+  import TrackRow from '#lib/components/TrackRow.svelte';
+  import { getExpressiveScheme, schemeToCSS } from '#lib/materialColors.ts';
+  import { ROLE } from '#lib/shared/consts.ts';
+  import type { PlaybackContext } from '#lib/states/audioPlayer.svelte.ts';
 
   import RoundEdit from '~icons/ic/round-edit';
   import AlbumIcon from '~icons/iconamoon/music-album';

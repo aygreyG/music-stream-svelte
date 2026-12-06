@@ -6,8 +6,8 @@
   import { enhance } from '$app/forms';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { vibrate } from '$lib/actions/vibrate';
-  import pickedFolder from '$lib/stores/folderPicker';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import pickedFolder from '#lib/stores/folderPicker.ts';
 
   import RoundPerson from '~icons/ic/round-person';
   import RoundRefresh from '~icons/ic/round-refresh';

@@ -1,7 +1,7 @@
 import type { Action } from 'svelte/action';
 
-import { VIBRATION_PATTERNS } from '$lib/shared/consts';
-import { handleVibrate } from '$lib/utils';
+import { VIBRATION_PATTERNS } from '#lib/shared/consts.ts';
+import { handleVibrate } from '#lib/utils.ts';
 
 type VibrationOptions = {
   pattern?: number | number[];

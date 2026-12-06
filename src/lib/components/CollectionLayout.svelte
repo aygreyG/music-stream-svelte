@@ -3,8 +3,8 @@
   import { cubicInOut } from 'svelte/easing';
   import { fade } from 'svelte/transition';
 
-  import scroll from '$lib/actions/scroll.svelte';
-  import type { PlaybackContext, QueueTrack } from '$lib/states/audioPlayer.svelte';
+  import scroll from '#lib/actions/scroll.svelte.ts';
+  import type { PlaybackContext, QueueTrack } from '#lib/states/audioPlayer.svelte.ts';
 
   import CollectionActions from './CollectionActions.svelte';
 

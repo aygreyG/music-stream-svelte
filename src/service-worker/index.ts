@@ -1,14 +1,12 @@
-/// <reference no-default-lib="true"/>
-/// <reference lib="esnext" />
-/// <reference lib="webworker" />
-/// <reference types="@sveltejs/kit" />
-
-import { build, files, version } from '$service-worker';
-
-declare let self: ServiceWorkerGlobalScope;
+import { version } from '$app/env';
+import { assets, immutable } from '$app/manifest';
+import { asset } from '$app/paths';
+import { self } from '$app/service-worker';
 
 const CACHE_NAME = `cache-${version}`;
-const ASSET_SET = new Set([...build, ...files]);
+const ASSET_SET = new Set(
+  [...immutable, ...assets].map(({ path }) => asset(path as Parameters<typeof asset>[0]))
+);
 const NON_CACHEABLE = [
   '/admin',
   '/api/admin',

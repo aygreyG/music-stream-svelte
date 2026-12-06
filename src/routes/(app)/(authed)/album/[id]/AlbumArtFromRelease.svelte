@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { vibrate } from '$lib/actions/vibrate';
-  import { getAlbumArtUrl } from '$lib/shared/fetchAlbumArt';
-  import type { Release } from '$lib/shared/types';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import { getAlbumArtUrl } from '#lib/shared/fetchAlbumArt.ts';
+  import type { Release } from '#lib/shared/types.ts';
 
   interface Props {
     release: Release;

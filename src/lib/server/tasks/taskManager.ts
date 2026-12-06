@@ -1,4 +1,4 @@
-import { type TaskDefinition, type TaskEvent, type TaskState } from '$lib/shared/types';
+import { type TaskDefinition, type TaskEvent, type TaskState } from '#lib/shared/types.ts';
 
 type TaskSubscriber = (event: TaskEvent) => void;
 

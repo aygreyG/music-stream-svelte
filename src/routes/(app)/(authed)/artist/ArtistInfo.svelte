@@ -3,10 +3,10 @@
   import { scale } from 'svelte/transition';
 
   import { resolve } from '$app/paths';
-  import { observeVisibility } from '$lib/actions/observeVisibility';
-  import { vibrate } from '$lib/actions/vibrate';
-  import ExpressiveShape from '$lib/components/ExpressiveShape.svelte';
-  import { hashString } from '$lib/shapes';
+  import { observeVisibility } from '#lib/actions/observeVisibility.ts';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import ExpressiveShape from '#lib/components/ExpressiveShape.svelte';
+  import { hashString } from '#lib/shapes.ts';
 
   import RoundMusicNote from '~icons/ic/round-music-note';
   import MusicAlbumFill from '~icons/iconamoon/music-album-fill';

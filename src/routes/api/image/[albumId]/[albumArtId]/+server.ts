@@ -2,8 +2,8 @@ import { readFile } from 'fs/promises';
 
 import { error, redirect } from '@sveltejs/kit';
 
-import prisma from '$lib/server/prisma.js';
-import { serverLog } from '$lib/server/utils.js';
+import prisma from '#lib/server/prisma.ts';
+import { serverLog } from '#lib/server/utils.ts';
 
 export const GET = async ({ params, setHeaders }) => {
   const { albumId, albumArtId } = params;

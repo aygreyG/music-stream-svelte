@@ -2,7 +2,7 @@
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
 
-  import TrackRow from '$lib/components/TrackRow.svelte';
+  import TrackRow from '#lib/components/TrackRow.svelte';
 
   import AlbumLink from '../../AlbumLink.svelte';
   import type { PageData } from './$types';

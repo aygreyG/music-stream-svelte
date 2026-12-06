@@ -2,8 +2,8 @@
   import { fade } from 'svelte/transition';
 
   import { beforeNavigate } from '$app/navigation';
-  import { vibrate } from '$lib/actions/vibrate';
-  import type { SignedInUser } from '$lib/shared/types';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import type { SignedInUser } from '#lib/shared/types.ts';
 
   import RoundClose from '~icons/ic/round-close';
   import RoundMenu from '~icons/ic/round-menu';

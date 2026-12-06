@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  import { vibrate } from '$lib/actions/vibrate';
-  import type { QueueTrack } from '$lib/states/audioPlayer.svelte';
-  import { sortArtists } from '$lib/utils';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import type { QueueTrack } from '#lib/states/audioPlayer.svelte.ts';
+  import { sortArtists } from '#lib/utils.ts';
 
   import AlbumImage from '../AlbumImage.svelte';
 

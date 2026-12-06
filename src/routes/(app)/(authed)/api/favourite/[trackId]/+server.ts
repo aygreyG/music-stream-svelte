@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 
-import { toggleFavourite } from '$lib/server/favourites';
+import { toggleFavourite } from '#lib/server/favourites.ts';
 
 export const POST = async ({ params, locals }) => {
   if (!locals.user) {

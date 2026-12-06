@@ -4,11 +4,11 @@
   import { fly } from 'svelte/transition';
 
   import { enhance } from '$app/forms';
-  import { vibrate } from '$lib/actions/vibrate';
-  import Accordion from '$lib/components/Accordion.svelte';
-  import Modal from '$lib/components/Modal.svelte';
-  import Portal from '$lib/components/Portal.svelte';
-  import { ROLE, SCHEME_TYPES } from '$lib/shared/consts';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import Accordion from '#lib/components/Accordion.svelte';
+  import Modal from '#lib/components/Modal.svelte';
+  import Portal from '#lib/components/Portal.svelte';
+  import { ROLE, SCHEME_TYPES } from '#lib/shared/consts.ts';
 
   import RoundRefresh from '~icons/ic/round-refresh';
   import InformationCircleFill from '~icons/iconamoon/information-circle-fill';

@@ -1,12 +1,12 @@
 import { fail, type Actions } from '@sveltejs/kit';
 
-import { env } from '$env/dynamic/private';
-import { register } from '$lib/server/auth.js';
-import prisma from '$lib/server/prisma';
-import { completeServerSetup, createServerSettings } from '$lib/server/serverSettings';
-import { getSubFolders } from '$lib/server/utils';
-import { ROLE } from '$lib/shared/consts';
-import type { FolderNode } from '$lib/shared/types.js';
+import { MUSIC_PATH } from '$app/env/private';
+import { register } from '#lib/server/auth.ts';
+import prisma from '#lib/server/prisma.ts';
+import { completeServerSetup, createServerSettings } from '#lib/server/serverSettings.ts';
+import { getSubFolders } from '#lib/server/utils.ts';
+import { ROLE } from '#lib/shared/consts.ts';
+import type { FolderNode } from '#lib/shared/types.ts';
 
 export const load = async () => {
   const owner = await prisma.user.findFirst({
@@ -15,7 +15,7 @@ export const load = async () => {
     }
   });
 
-  const dir = env.MUSIC_PATH || '/';
+  const dir = MUSIC_PATH || '/';
   const defaultFolder: FolderNode = {
     label: dir !== '/' ? dir.split('/').pop()! : '/',
     path: dir,

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte';
 
-  import AudioPlayer from '$lib/components/AudioPlayer';
-  import NavBar from '$lib/components/NavBar.svelte';
-  import { initDeviceInfo } from '$lib/states/deviceInfo.svelte';
+  import AudioPlayer from '#lib/components/AudioPlayer/index.ts';
+  import NavBar from '#lib/components/NavBar.svelte';
+  import { initDeviceInfo } from '#lib/states/deviceInfo.svelte.ts';
 
   import type { PageData } from './(authed)/$types';
 

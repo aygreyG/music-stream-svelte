@@ -4,9 +4,9 @@
   import type { SVGAttributes } from 'svelte/elements';
   import { fade, scale } from 'svelte/transition';
 
-  import { vibrate } from '$lib/actions/vibrate';
-  import { getActiveLrcIndex, parseLrc, type LrcLine } from '$lib/shared/lrc';
-  import { getAudioPlayer } from '$lib/states/audioPlayer.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import { getActiveLrcIndex, parseLrc, type LrcLine } from '#lib/shared/lrc.ts';
+  import { getAudioPlayer } from '#lib/states/audioPlayer.svelte.ts';
 
   import RoundArrowDropDown from '~icons/ic/round-arrow-drop-down';
   import RoundArrowDropUp from '~icons/ic/round-arrow-drop-up';

@@ -1,5 +1,5 @@
-import prisma from '$lib/server/prisma.js';
-import type { SearchAlbum, SearchArtist, SearchTrack } from '$lib/shared/types.js';
+import prisma from '#lib/server/prisma.ts';
+import type { SearchAlbum, SearchArtist, SearchTrack } from '#lib/shared/types.ts';
 
 import type { Prisma } from '../../../../generated/prisma-client/client.js';
 

@@ -2,10 +2,10 @@
   import { slide } from 'svelte/transition';
 
   import { resolve } from '$app/paths';
-  import { vibrate } from '$lib/actions/vibrate';
-  import AlbumImage from '$lib/components/AlbumImage.svelte';
-  import { getExpressiveScheme, schemeToCSS } from '$lib/materialColors';
-  import { getCompactDuration } from '$lib/utils';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import AlbumImage from '#lib/components/AlbumImage.svelte';
+  import { getExpressiveScheme, schemeToCSS } from '#lib/materialColors.ts';
+  import { getCompactDuration } from '#lib/utils.ts';
 
   import RoundCalendarToday from '~icons/ic/round-calendar-today';
   import RoundInsights from '~icons/ic/round-insights';
@@ -220,7 +220,7 @@
       'flex-1 rounded-xl px-4 py-2 text-center text-sm font-semibold transition-colors @lg:flex-none',
       data.period.view === view ? 'bg-primary text-on-primary' : 'hover:bg-surface-container-low'
     ]}
-    href={resolve(`/analytics?${query}` as '/analytics')}
+    href={resolve(`analytics?${query}` as 'analytics')}
     aria-current={data.period.view === view ? 'page' : undefined}
   >
     {label}
@@ -245,7 +245,7 @@
     use:vibrate
     class={['rounded-lg px-2 py-1', trackMetric === metric && 'bg-primary text-on-primary']}
     aria-current={trackMetric === metric ? 'page' : undefined}
-    href={resolve(`/analytics?${metricQuery(metric)}` as '/analytics')}
+    href={resolve(`analytics?${metricQuery(metric)}` as 'analytics')}
   >
     {label}
   </a>

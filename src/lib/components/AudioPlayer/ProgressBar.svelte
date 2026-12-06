@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { getAudioPlayer } from '$lib/states/audioPlayer.svelte';
-  import { deviceInfo } from '$lib/states/deviceInfo.svelte';
+  import { getAudioPlayer } from '#lib/states/audioPlayer.svelte.ts';
+  import { deviceInfo } from '#lib/states/deviceInfo.svelte.ts';
 
   interface Props {
     currentString: string;

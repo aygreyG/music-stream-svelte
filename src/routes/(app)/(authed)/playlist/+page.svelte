@@ -5,9 +5,9 @@
 
   import { enhance } from '$app/forms';
   import { resolve } from '$app/paths';
-  import scroll from '$lib/actions/scroll.svelte';
-  import { vibrate } from '$lib/actions/vibrate';
-  import SearchBar from '$lib/components/SearchBar.svelte';
+  import scroll from '#lib/actions/scroll.svelte.ts';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import SearchBar from '#lib/components/SearchBar.svelte';
 
   import RoundAdd from '~icons/ic/round-add';
   import RoundRefresh from '~icons/ic/round-refresh';

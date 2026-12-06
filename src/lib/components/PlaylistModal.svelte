@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Modal from '$lib/components/Modal.svelte';
-  import PlaylistTrackList from '$lib/components/PlaylistTrackList.svelte';
-  import type { SignedInUser } from '$lib/shared/types';
+  import Modal from '#lib/components/Modal.svelte';
+  import PlaylistTrackList from '#lib/components/PlaylistTrackList.svelte';
+  import type { SignedInUser } from '#lib/shared/types.ts';
 
   interface Props {
     open?: boolean;

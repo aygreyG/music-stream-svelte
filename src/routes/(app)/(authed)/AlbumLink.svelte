@@ -4,10 +4,10 @@
   import { scale } from 'svelte/transition';
 
   import { resolve } from '$app/paths';
-  import { observeVisibility } from '$lib/actions/observeVisibility';
-  import { vibrate } from '$lib/actions/vibrate';
-  import AlbumImage from '$lib/components/AlbumImage.svelte';
-  import { getExpressiveScheme, schemeToCSS } from '$lib/materialColors';
+  import { observeVisibility } from '#lib/actions/observeVisibility.ts';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import AlbumImage from '#lib/components/AlbumImage.svelte';
+  import { getExpressiveScheme, schemeToCSS } from '#lib/materialColors.ts';
 
   import RoundChevronRight from '~icons/ic/round-chevron-right';
 

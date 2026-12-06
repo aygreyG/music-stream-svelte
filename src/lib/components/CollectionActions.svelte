@@ -4,13 +4,13 @@
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
 
-  import { vibrate } from '$lib/actions/vibrate';
+  import { vibrate } from '#lib/actions/vibrate.ts';
   import {
     getAudioPlayer,
     undoAction,
     type PlaybackContext,
     type QueueTrack
-  } from '$lib/states/audioPlayer.svelte';
+  } from '#lib/states/audioPlayer.svelte.ts';
 
   import RoundAddToQueue from '~icons/ic/round-add-to-queue';
   import RoundPause from '~icons/ic/round-pause';

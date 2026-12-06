@@ -3,9 +3,9 @@
 
   import { enhance } from '$app/forms';
   import { resolve } from '$app/paths';
-  import { vibrate } from '$lib/actions/vibrate';
-  import Modal from '$lib/components/Modal.svelte';
-  import type { SignedInUser } from '$lib/shared/types';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import Modal from '#lib/components/Modal.svelte';
+  import type { SignedInUser } from '#lib/shared/types.ts';
 
   import RoundRefresh from '~icons/ic/round-refresh';
   import Heart from '~icons/iconamoon/heart';

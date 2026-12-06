@@ -1,5 +1,5 @@
-import { getTaskStates, subscribeTasks, unsubscribeTasks } from '$lib/server/tasks/taskManager';
-import type { TaskEvent } from '$lib/shared/types';
+import { getTaskStates, subscribeTasks, unsubscribeTasks } from '#lib/server/tasks/taskManager.ts';
+import type { TaskEvent } from '#lib/shared/types.ts';
 
 export const GET = async () => {
   let send: ((event: TaskEvent) => void) | null = null;

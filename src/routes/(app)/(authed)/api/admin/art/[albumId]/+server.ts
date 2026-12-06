@@ -3,9 +3,9 @@ import { join } from 'path';
 
 import { error, json } from '@sveltejs/kit';
 
-import { getAlbumArtFileName } from '$lib/server/images';
-import prisma from '$lib/server/prisma.js';
-import { getAlbumArtUrl } from '$lib/shared/fetchAlbumArt.js';
+import { getAlbumArtFileName } from '#lib/server/images.ts';
+import prisma from '#lib/server/prisma.ts';
+import { getAlbumArtUrl } from '#lib/shared/fetchAlbumArt.ts';
 
 export const POST = async ({ request, params }) => {
   const { albumId } = params;

@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 
-import { getLyricsForTrack } from '$lib/server/lyrics.js';
-import prisma from '$lib/server/prisma.js';
+import { getLyricsForTrack } from '#lib/server/lyrics.ts';
+import prisma from '#lib/server/prisma.ts';
 
 export const GET = async ({ params, url, locals }) => {
   if (!locals.user) {

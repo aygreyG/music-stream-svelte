@@ -1,5 +1,5 @@
-import prisma from '$lib/server/prisma.js';
-import { SESSIONS_PER_PAGE } from '$lib/shared/consts.js';
+import prisma from '#lib/server/prisma.ts';
+import { SESSIONS_PER_PAGE } from '#lib/shared/consts.ts';
 
 const trackSelect = {
   id: true,

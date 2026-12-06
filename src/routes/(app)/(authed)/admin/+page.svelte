@@ -7,9 +7,9 @@
 
   import { enhance } from '$app/forms';
   import { resolve } from '$app/paths';
-  import { vibrate } from '$lib/actions/vibrate';
-  import Accordion from '$lib/components/Accordion.svelte';
-  import Modal from '$lib/components/Modal.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import Accordion from '#lib/components/Accordion.svelte';
+  import Modal from '#lib/components/Modal.svelte';
   import type {
     DbLogEntry,
     LogEntry,
@@ -17,8 +17,8 @@
     TaskDefinition,
     TaskEvent,
     TaskState
-  } from '$lib/shared/types';
-  import { formatDate } from '$lib/utils';
+  } from '#lib/shared/types.ts';
+  import { formatDate } from '#lib/utils.ts';
 
   import RoundRefresh from '~icons/ic/round-refresh';
 
@@ -51,7 +51,7 @@
   }
 
   function connectTaskSSE() {
-    taskEventSource = new EventSource(resolve('/api/admin/tasks/events'));
+    taskEventSource = new EventSource(resolve('api/admin/tasks/events'));
 
     taskEventSource.onmessage = (event) => {
       const data: TaskEvent = JSON.parse(event.data);
@@ -72,7 +72,7 @@
   }
 
   function connectLogSSE() {
-    logEventSource = new EventSource(resolve('/api/admin/logs/events'));
+    logEventSource = new EventSource(resolve('api/admin/logs/events'));
 
     logEventSource.onmessage = (event) => {
       const data: LogEvent = JSON.parse(event.data);

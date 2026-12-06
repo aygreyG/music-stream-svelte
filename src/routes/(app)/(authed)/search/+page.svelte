@@ -3,9 +3,9 @@
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
 
-  import scroll from '$lib/actions/scroll.svelte';
-  import { vibrate } from '$lib/actions/vibrate';
-  import SearchBar from '$lib/components/SearchBar.svelte';
+  import scroll from '#lib/actions/scroll.svelte.ts';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import SearchBar from '#lib/components/SearchBar.svelte';
 
   import RoundRefresh from '~icons/ic/round-refresh';
   import RoundSearch from '~icons/ic/round-search';

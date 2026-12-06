@@ -1,11 +1,12 @@
-import { redirect, type Handle, type ServerInit } from '@sveltejs/kit';
+import { redirect } from '@sveltejs/kit';
+import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 
-import { env } from '$env/dynamic/private';
-import { AUTH_COOKIE, validateToken } from '$lib/server/auth';
-import { getServerSettings } from '$lib/server/serverSettings';
-import librarySync from '$lib/server/tasks/definitions/librarySync';
-import { serverLog } from '$lib/server/utils';
-import { ROLE } from '$lib/shared/consts';
+import { NODE_ENV } from '$app/env/private';
+import { AUTH_COOKIE, validateToken } from '#lib/server/auth.ts';
+import { getServerSettings } from '#lib/server/serverSettings.ts';
+import librarySync from '#lib/server/tasks/definitions/librarySync.ts';
+import { serverLog } from '#lib/server/utils.ts';
+import { ROLE } from '#lib/shared/consts.ts';
 
 let startupRunning = false;
 
@@ -22,7 +23,7 @@ export const init: ServerInit = async () => {
     return;
   }
 
-  if (env.NODE_ENV === 'production') {
+  if (NODE_ENV === 'production') {
     librarySync.execute();
   }
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { vibrate } from '$lib/actions/vibrate';
-  import { getAudioPlayer } from '$lib/states/audioPlayer.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import { getAudioPlayer } from '#lib/states/audioPlayer.svelte.ts';
 
   import Modal from '../Modal.svelte';
 

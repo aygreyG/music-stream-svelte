@@ -1,7 +1,7 @@
-import { subscribeLogs, unsubscribeLogs } from '$lib/server/logEvents';
-import prisma from '$lib/server/prisma';
-import { getLog } from '$lib/server/utils';
-import type { LogEvent } from '$lib/shared/types';
+import { subscribeLogs, unsubscribeLogs } from '#lib/server/logEvents.ts';
+import prisma from '#lib/server/prisma.ts';
+import { getLog } from '#lib/server/utils.ts';
+import type { LogEvent } from '#lib/shared/types.ts';
 
 export const GET = async () => {
   const [logs, dbLogsRaw] = await Promise.all([

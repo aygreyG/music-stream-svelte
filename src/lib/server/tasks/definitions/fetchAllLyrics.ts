@@ -1,4 +1,4 @@
-import type { TaskDefinition } from '$lib/shared/types';
+import type { TaskDefinition } from '#lib/shared/types.ts';
 
 import { getLyricsForTrack } from '../../lyrics';
 import prisma from '../../prisma';

@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 
-import prisma from '$lib/server/prisma.js';
+import prisma from '#lib/server/prisma.ts';
 
 import type { Prisma } from '../../../../../generated/prisma-client/client';
 

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import { vibrate } from '$lib/actions/vibrate';
-  import AlbumImage from '$lib/components/AlbumImage.svelte';
-  import type { RankedItem } from '$lib/shared/types';
-  import { getCompactDuration } from '$lib/utils';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import AlbumImage from '#lib/components/AlbumImage.svelte';
+  import type { RankedItem } from '#lib/shared/types.ts';
+  import { getCompactDuration } from '#lib/utils.ts';
 
   interface Props {
     item: RankedItem;

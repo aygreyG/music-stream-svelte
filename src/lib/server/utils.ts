@@ -4,9 +4,9 @@ import { join } from 'path';
 
 import { ZipArchive } from 'archiver';
 
-import { EXCLUDE_FILES_STARTING_WITH } from '$lib/shared/consts';
-import type { FolderNode, LogEntry } from '$lib/shared/types';
-import { formatDate } from '$lib/utils';
+import { EXCLUDE_FILES_STARTING_WITH } from '#lib/shared/consts.ts';
+import type { FolderNode, LogEntry } from '#lib/shared/types.ts';
+import { formatDate } from '#lib/utils.ts';
 
 import { broadcastDbLog, broadcastLog } from './logEvents';
 import prisma from './prisma';

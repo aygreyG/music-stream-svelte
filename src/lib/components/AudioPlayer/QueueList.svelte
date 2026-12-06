@@ -2,9 +2,9 @@
   import { quintOut } from 'svelte/easing';
   import { fly, slide } from 'svelte/transition';
 
-  import { vibrate } from '$lib/actions/vibrate';
-  import type { QueueEntry } from '$lib/states/audioPlayer.svelte';
-  import { Sortable } from '$lib/states/sortable.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import type { QueueEntry } from '#lib/states/audioPlayer.svelte.ts';
+  import { Sortable } from '#lib/states/sortable.svelte.ts';
 
   import RoundClose from '~icons/ic/round-close';
   import RoundDragIndicator from '~icons/ic/round-drag-indicator';

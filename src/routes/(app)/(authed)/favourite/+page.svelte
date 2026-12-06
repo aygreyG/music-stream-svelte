@@ -2,13 +2,13 @@
   import { flip } from 'svelte/animate';
   import { fade } from 'svelte/transition';
 
-  import { vibrate } from '$lib/actions/vibrate';
-  import CollectionLayout from '$lib/components/CollectionLayout.svelte';
-  import DragHandle from '$lib/components/DragHandle.svelte';
-  import PlaylistImage from '$lib/components/PlaylistImage.svelte';
-  import TrackRow from '$lib/components/TrackRow.svelte';
-  import { getAudioPlayer, type PlaybackContext } from '$lib/states/audioPlayer.svelte';
-  import { createTrackReorder, Sortable } from '$lib/states/sortable.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import CollectionLayout from '#lib/components/CollectionLayout.svelte';
+  import DragHandle from '#lib/components/DragHandle.svelte';
+  import PlaylistImage from '#lib/components/PlaylistImage.svelte';
+  import TrackRow from '#lib/components/TrackRow.svelte';
+  import { getAudioPlayer, type PlaybackContext } from '#lib/states/audioPlayer.svelte.ts';
+  import { createTrackReorder, Sortable } from '#lib/states/sortable.svelte.ts';
 
   import RoundDragIndicator from '~icons/ic/round-drag-indicator';
   import ClockFill from '~icons/iconamoon/clock-fill';
