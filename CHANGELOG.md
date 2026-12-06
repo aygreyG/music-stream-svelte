@@ -1,3 +1,9 @@
+# [1.11.0-dev.4](https://github.com/aygreyG/music-stream-svelte/compare/v1.11.0-dev.3...v1.11.0-dev.4) (2026-12-06)
+
+### Bug Fixes
+
+- make tierOf more readable on tag page ([a690948](https://github.com/aygreyG/music-stream-svelte/commit/a690948847d9940bff43f5fd4257aef679d0bd56))
+
 # [1.11.0-dev.3](https://github.com/aygreyG/music-stream-svelte/compare/v1.11.0-dev.2...v1.11.0-dev.3) (2026-12-06)
 
 ### Features
