@@ -17,6 +17,19 @@
   let searchString = $state('');
   let scrolledFromTop = $state(false);
 
+  // Tertile cut points of the album counts across all tags, ties fall into the lower group.
+  // Computed here instead of in the load, so a service worker cached payload can't miss it.
+  const cuts = $derived.by(() => {
+    const counts = data.tags.map((tag) => tag.albumCount).sort((a, b) => a - b);
+    return {
+      low: counts[Math.floor(counts.length / 3)] ?? 0,
+      high: counts[Math.floor((counts.length * 2) / 3)] ?? 0
+    };
+  });
+
+  const tierOf = (albumCount: number) =>
+    albumCount <= cuts.low ? 0 : albumCount <= cuts.high ? 1 : 2;
+
   let filtered = $derived(
     data.tags.filter((tag) => tag.name.toLowerCase().includes(searchString.toLowerCase()))
   );
@@ -49,7 +62,7 @@
     >
       {#each filtered as tag, index (tag.id)}
         <div animate:flip={{ duration: 100 }}>
-          <TagInfo {tag} {index} />
+          <TagInfo {tag} {index} tier={tierOf(tag.albumCount)} />
         </div>
       {/each}
     </div>

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fromAction } from 'svelte/attachments';
-  import { quintOut } from 'svelte/easing';
+  import { backOut } from 'svelte/easing';
   import { scale } from 'svelte/transition';
 
   import { resolve } from '$app/paths';
@@ -58,7 +58,7 @@
           !album.albumArtId && 'bg-zinc-900'
         ]}
         style={schemeStyle}
-        in:scale={{ duration: 360, delay, easing: quintOut, start: 0.94 }}
+        in:scale={{ duration: 360, delay, easing: backOut, start: 0.94 }}
       >
         <div class={['pointer-events-none absolute inset-0', view === 'list' && 'opacity-20']}>
           <AlbumImage {album} maxSize={view === 'list' ? 's' : 'l'} blur={view === 'list'} />
