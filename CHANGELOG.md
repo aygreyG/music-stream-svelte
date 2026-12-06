@@ -1,3 +1,16 @@
+# [1.11.0](https://github.com/aygreyG/music-stream-svelte/compare/v1.10.0...v1.11.0) (2026-12-06)
+
+### Bug Fixes
+
+- make tierOf more readable on tag page ([a690948](https://github.com/aygreyG/music-stream-svelte/commit/a690948847d9940bff43f5fd4257aef679d0bd56))
+
+### Features
+
+- queue management and collapsing collection header ([#223](https://github.com/aygreyG/music-stream-svelte/issues/223)) ([281f8ca](https://github.com/aygreyG/music-stream-svelte/commit/281f8ca589050fe79395f2013fd32e5a049db424))
+- update artist and tag pages ([3381e48](https://github.com/aygreyG/music-stream-svelte/commit/3381e48258231b39a27234d8a12134b85bb8b24c))
+- update favourite tracks management and implement reordering functionality ([8bc022e](https://github.com/aygreyG/music-stream-svelte/commit/8bc022e06d477f5139eab6e0d075bb5aa4ee3848))
+- update sveltekit ([#224](https://github.com/aygreyG/music-stream-svelte/issues/224)) ([b0691b9](https://github.com/aygreyG/music-stream-svelte/commit/b0691b91320e5f3afb9e2008f470edfd6b890a5d))
+
 # [1.11.0-dev.5](https://github.com/aygreyG/music-stream-svelte/compare/v1.11.0-dev.4...v1.11.0-dev.5) (2026-12-06)
 
 ### Features
