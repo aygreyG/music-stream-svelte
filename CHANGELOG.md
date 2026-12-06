@@ -1,3 +1,9 @@
+# [1.11.0-dev.5](https://github.com/aygreyG/music-stream-svelte/compare/v1.11.0-dev.4...v1.11.0-dev.5) (2026-12-06)
+
+### Features
+
+- update sveltekit ([#224](https://github.com/aygreyG/music-stream-svelte/issues/224)) ([b0691b9](https://github.com/aygreyG/music-stream-svelte/commit/b0691b91320e5f3afb9e2008f470edfd6b890a5d))
+
 # [1.11.0-dev.4](https://github.com/aygreyG/music-stream-svelte/compare/v1.11.0-dev.3...v1.11.0-dev.4) (2026-12-06)
 
 ### Bug Fixes
