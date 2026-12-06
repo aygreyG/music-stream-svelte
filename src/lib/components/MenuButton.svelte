@@ -7,8 +7,8 @@
 
   import { goto } from '$app/navigation';
   import type { ResolvedPathname } from '$app/types';
-  import { vibrate } from '$lib/actions/vibrate';
-  import { deviceInfo } from '$lib/states/deviceInfo.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import { deviceInfo } from '#lib/states/deviceInfo.svelte.ts';
 
   import RoundChevronLeft from '~icons/ic/round-chevron-left';
   import RoundChevronRight from '~icons/ic/round-chevron-right';

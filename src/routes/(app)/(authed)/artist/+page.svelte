@@ -3,8 +3,8 @@
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
 
-  import scroll from '$lib/actions/scroll.svelte';
-  import SearchBar from '$lib/components/SearchBar.svelte';
+  import scroll from '#lib/actions/scroll.svelte.ts';
+  import SearchBar from '#lib/components/SearchBar.svelte';
 
   import type { PageData } from './$types';
   import ArtistInfo from './ArtistInfo.svelte';

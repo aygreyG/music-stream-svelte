@@ -4,7 +4,7 @@
   import { type SvelteHTMLElements } from 'svelte/elements';
   import { fade, fly } from 'svelte/transition';
 
-  import scroll from '$lib/actions/scroll.svelte';
+  import scroll from '#lib/actions/scroll.svelte.ts';
 
   type DivProps = SvelteHTMLElements['div'] & {
     onscrolltopchange?: (e: CustomEvent<{ scrollTop: number }>) => void;

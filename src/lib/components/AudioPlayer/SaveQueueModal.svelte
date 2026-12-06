@@ -3,9 +3,9 @@
 
   import { goto, invalidate } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { vibrate } from '$lib/actions/vibrate';
-  import type { SignedInUser } from '$lib/shared/types';
-  import { getAudioPlayer } from '$lib/states/audioPlayer.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import type { SignedInUser } from '#lib/shared/types.ts';
+  import { getAudioPlayer } from '#lib/states/audioPlayer.svelte.ts';
 
   import RoundAdd from '~icons/ic/round-add';
   import RoundRefresh from '~icons/ic/round-refresh';

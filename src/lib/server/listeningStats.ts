@@ -1,5 +1,5 @@
-import prisma from '$lib/server/prisma.js';
-import type { RankedAlbum, RankedArtist, RankedTrack } from '$lib/shared/types';
+import prisma from '#lib/server/prisma.ts';
+import type { RankedAlbum, RankedArtist, RankedTrack } from '#lib/shared/types.ts';
 
 import type { Prisma } from '../../generated/prisma-client/client';
 

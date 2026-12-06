@@ -2,9 +2,9 @@
   import { tick } from 'svelte';
   import { slide } from 'svelte/transition';
 
-  import { vibrate } from '$lib/actions/vibrate';
-  import type { FolderNode } from '$lib/shared/types';
-  import pickedFolder from '$lib/stores/folderPicker';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import type { FolderNode } from '#lib/shared/types.ts';
+  import pickedFolder from '#lib/stores/folderPicker.ts';
 
   import RoundRefresh from '~icons/ic/round-refresh';
   import FolderOpenRounded from '~icons/material-symbols-light/folder-open-rounded';

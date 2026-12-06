@@ -8,7 +8,7 @@
 
   onMount(() => {
     const timeout = setInterval(() => {
-      goto(resolve(`/`));
+      goto(resolve(``));
     }, 1000);
 
     return () => {

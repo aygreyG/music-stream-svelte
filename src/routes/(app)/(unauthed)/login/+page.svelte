@@ -1,8 +1,8 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
-  import { vibrate } from '$lib/actions/vibrate.js';
-  import { VIBRATION_PATTERNS } from '$lib/shared/consts';
-  import { handleVibrate } from '$lib/utils';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import { VIBRATION_PATTERNS } from '#lib/shared/consts.ts';
+  import { handleVibrate } from '#lib/utils.ts';
 
   import RoundRefresh from '~icons/ic/round-refresh';
 

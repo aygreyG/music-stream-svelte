@@ -5,9 +5,9 @@
   import { enhance } from '$app/forms';
   import { resolve } from '$app/paths';
   import type { ResolvedPathname } from '$app/types';
-  import { vibrate } from '$lib/actions/vibrate';
-  import { ROLE } from '$lib/shared/consts';
-  import type { SignedInUser } from '$lib/shared/types';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import { ROLE } from '#lib/shared/consts.ts';
+  import type { SignedInUser } from '#lib/shared/types.ts';
 
   import RoundAdminPanelSettings from '~icons/ic/round-admin-panel-settings';
   import RoundInsights from '~icons/ic/round-insights';
@@ -41,7 +41,7 @@
     stretch = false
   }: Props = $props();
 
-  const changelogHref = resolve('/changelog');
+  const changelogHref = resolve('changelog');
 
   type NavigationElementType = {
     href: ResolvedPathname;
@@ -51,7 +51,7 @@
 
   const adminElements: NavigationElementType[] = [
     {
-      href: resolve('/admin'),
+      href: resolve('admin'),
       text: 'Admin',
       Icon: RoundAdminPanelSettings
     }
@@ -59,32 +59,32 @@
 
   const primaryElements: NavigationElementType[] = [
     {
-      href: resolve('/search'),
+      href: resolve('search'),
       text: 'Search',
       Icon: RoundSearch
     },
     {
-      href: resolve('/artist'),
+      href: resolve('artist'),
       text: 'Artists',
       Icon: MusicArtistFill
     },
     {
-      href: resolve('/'),
+      href: resolve(''),
       text: 'Albums',
       Icon: MusicAlbumFill
     },
     {
-      href: resolve('/tag'),
+      href: resolve('tag'),
       text: 'Tags',
       Icon: RoundLabel
     },
     {
-      href: resolve('/playlist'),
+      href: resolve('playlist'),
       text: 'Playlists',
       Icon: RoundPlaylistPlay
     },
     {
-      href: resolve('/favourite'),
+      href: resolve('favourite'),
       text: 'Favourites',
       Icon: HeartFill
     }
@@ -92,12 +92,12 @@
 
   const utilityElements: NavigationElementType[] = [
     {
-      href: resolve('/analytics'),
+      href: resolve('analytics'),
       text: 'Analytics',
       Icon: RoundInsights
     },
     {
-      href: resolve('/history'),
+      href: resolve('history'),
       text: 'Listening history',
       Icon: HistoryFill
     },
@@ -107,7 +107,7 @@
       Icon: RoundNewReleases
     },
     {
-      href: resolve('/settings'),
+      href: resolve('settings'),
       text: 'Settings',
       Icon: SettingsFill
     }
@@ -115,7 +115,7 @@
 
   const loggedOutElements: NavigationElementType[] = [
     {
-      href: resolve('/login'),
+      href: resolve('login'),
       text: 'Login',
       Icon: RoundLogin
     }

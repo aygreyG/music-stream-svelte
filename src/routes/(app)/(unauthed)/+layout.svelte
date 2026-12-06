@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte';
 
-  import { getAudioPlayer } from '$lib/states/audioPlayer.svelte';
+  import { getAudioPlayer } from '#lib/states/audioPlayer.svelte.ts';
 
   const audioPlayer = getAudioPlayer();
 

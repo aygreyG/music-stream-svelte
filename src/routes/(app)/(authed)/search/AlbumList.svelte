@@ -1,7 +1,7 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
-  import { vibrate } from '$lib/actions/vibrate';
-  import type { SearchAlbum } from '$lib/shared/types';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import type { SearchAlbum } from '#lib/shared/types.ts';
 
   import RoundRefresh from '~icons/ic/round-refresh';
 

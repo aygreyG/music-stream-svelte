@@ -6,12 +6,12 @@
 
   import { invalidate } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { vibrate } from '$lib/actions/vibrate';
-  import { getExpressiveScheme, schemeToCSS } from '$lib/materialColors';
-  import type { SignedInUser } from '$lib/shared/types';
-  import { getAudioPlayer, undoAction } from '$lib/states/audioPlayer.svelte';
-  import { deviceInfo } from '$lib/states/deviceInfo.svelte';
-  import { getReadableTime, sortArtists } from '$lib/utils';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import { getExpressiveScheme, schemeToCSS } from '#lib/materialColors.ts';
+  import type { SignedInUser } from '#lib/shared/types.ts';
+  import { getAudioPlayer, undoAction } from '#lib/states/audioPlayer.svelte.ts';
+  import { deviceInfo } from '#lib/states/deviceInfo.svelte.ts';
+  import { getReadableTime, sortArtists } from '#lib/utils.ts';
 
   import RoundAddToQueue from '~icons/ic/round-add-to-queue';
   import RoundArchive from '~icons/ic/round-archive';

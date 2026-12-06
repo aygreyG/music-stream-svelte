@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 
-import { getServerSettings } from '$lib/server/serverSettings.js';
-import { getSubFolders } from '$lib/server/utils.js';
+import { getServerSettings } from '#lib/server/serverSettings.ts';
+import { getSubFolders } from '#lib/server/utils.ts';
 
 export const POST = async ({ request }) => {
   const settings = await getServerSettings();

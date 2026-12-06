@@ -1,7 +1,7 @@
 <script lang="ts">
   import { invalidate } from '$app/navigation';
-  import { vibrate } from '$lib/actions/vibrate';
-  import type { SignedInUser } from '$lib/shared/types';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import type { SignedInUser } from '#lib/shared/types.ts';
 
   import RoundAdd from '~icons/ic/round-add';
   import RoundRefresh from '~icons/ic/round-refresh';

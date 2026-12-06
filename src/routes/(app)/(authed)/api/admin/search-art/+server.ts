@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 
-import prisma from '$lib/server/prisma.js';
-import { ROLE } from '$lib/shared/consts.js';
-import { searchForAlbumRelease } from '$lib/shared/fetchAlbumArt.js';
+import prisma from '#lib/server/prisma.ts';
+import { ROLE } from '#lib/shared/consts.ts';
+import { searchForAlbumRelease } from '#lib/shared/fetchAlbumArt.ts';
 
 export const POST = async ({ request }) => {
   const requestData = await request.json();

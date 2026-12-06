@@ -3,8 +3,8 @@ import { join } from 'path';
 
 import { parseFile } from 'music-metadata';
 
-import { ALLOWED_MUSIC_FILE_EXTENSIONS } from '$lib/shared/consts';
-import type { TaskDefinition } from '$lib/shared/types';
+import { ALLOWED_MUSIC_FILE_EXTENSIONS } from '#lib/shared/consts.ts';
+import type { TaskDefinition } from '#lib/shared/types.ts';
 
 import type { Album } from '../../../../generated/prisma-client/client';
 import { getAlbumArt } from '../../images';

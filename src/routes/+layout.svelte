@@ -6,11 +6,11 @@
 
   import '../app.css';
 
-  import { getExpressiveScheme, schemeToCSS } from '$lib/materialColors';
-  import { FALLBACK_SCHEME } from '$lib/shared/consts';
-  import type { MaterialScheme } from '$lib/shared/types';
-  import { setAudioPlayer } from '$lib/states/audioPlayer.svelte';
-  import { getDarkModePreference } from '$lib/utils';
+  import { getExpressiveScheme, schemeToCSS } from '#lib/materialColors.ts';
+  import { FALLBACK_SCHEME } from '#lib/shared/consts.ts';
+  import type { MaterialScheme } from '#lib/shared/types.ts';
+  import { setAudioPlayer } from '#lib/states/audioPlayer.svelte.ts';
+  import { getDarkModePreference } from '#lib/utils.ts';
 
   const audioPlayer = setAudioPlayer();
 

@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 
-import { reorderFavourites } from '$lib/server/favourites';
-import { readReorderTrackIds } from '$lib/server/trackOrder';
+import { reorderFavourites } from '#lib/server/favourites.ts';
+import { readReorderTrackIds } from '#lib/server/trackOrder.ts';
 
 /** `trackIds` must list every favourite */
 export const PATCH = async ({ request, locals }) => {

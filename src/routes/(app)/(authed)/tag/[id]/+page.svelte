@@ -3,7 +3,7 @@
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
 
-  import SearchBar from '$lib/components/SearchBar.svelte';
+  import SearchBar from '#lib/components/SearchBar.svelte';
 
   import AlbumLink from '../../AlbumLink.svelte';
   import type { PageData } from './$types.js';

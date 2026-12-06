@@ -5,8 +5,8 @@
   import { fly } from 'svelte/transition';
 
   import { beforeNavigate } from '$app/navigation';
-  import { vibrate } from '$lib/actions/vibrate';
-  import SearchBar from '$lib/components/SearchBar.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import SearchBar from '#lib/components/SearchBar.svelte';
 
   import RoundGridView from '~icons/ic/round-grid-view';
   import RoundViewList from '~icons/ic/round-view-list';

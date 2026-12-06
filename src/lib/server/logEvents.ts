@@ -1,4 +1,4 @@
-import type { DbLogEntry, LogEntry, LogEvent } from '$lib/shared/types';
+import type { DbLogEntry, LogEntry, LogEvent } from '#lib/shared/types.ts';
 
 type LogSubscriber = (event: LogEvent) => void;
 

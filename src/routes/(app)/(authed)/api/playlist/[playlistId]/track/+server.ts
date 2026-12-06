@@ -4,9 +4,9 @@ import {
   appendTracksToPlaylist,
   parseTrackIds,
   reorderPlaylistTracks
-} from '$lib/server/playlists';
-import prisma from '$lib/server/prisma.js';
-import { readReorderTrackIds } from '$lib/server/trackOrder';
+} from '#lib/server/playlists.ts';
+import prisma from '#lib/server/prisma.ts';
+import { readReorderTrackIds } from '#lib/server/trackOrder.ts';
 
 export const POST = async ({ params, request, locals }) => {
   const { playlistId } = params;

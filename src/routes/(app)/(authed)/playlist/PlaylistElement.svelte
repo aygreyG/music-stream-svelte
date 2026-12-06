@@ -3,8 +3,8 @@
 
   import { enhance } from '$app/forms';
   import { resolve } from '$app/paths';
-  import { vibrate } from '$lib/actions/vibrate';
-  import PlaylistImage from '$lib/components/PlaylistImage.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import PlaylistImage from '#lib/components/PlaylistImage.svelte';
 
   import RoundCheckCircle from '~icons/ic/round-check-circle';
   import TrashFill from '~icons/iconamoon/trash-fill';

@@ -15,7 +15,7 @@
       </div>
     {/if}
   </div>
-  <a class="btn btn-filled group" href={resolve('/')}>
+  <a class="btn btn-filled group" href={resolve('')}>
     <RoundKeyboardBackspace class="transition-transform group-hover:translate-x-1" />
     Back to homepage
   </a>

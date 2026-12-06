@@ -1,4 +1,4 @@
-import prisma from '$lib/server/prisma';
+import prisma from '#lib/server/prisma.ts';
 
 export const load = async ({ locals, setHeaders }) => {
   const albums = await prisma.album.findMany({

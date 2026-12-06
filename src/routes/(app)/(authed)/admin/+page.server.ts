@@ -1,10 +1,10 @@
 import { fail } from '@sveltejs/kit';
 
-import { register } from '$lib/server/auth.js';
-import prisma from '$lib/server/prisma.js';
-import taskDefinitions from '$lib/server/tasks/definitions';
-import { getLogFiles, getLogZips } from '$lib/server/utils.js';
-import { ROLE } from '$lib/shared/consts.js';
+import { register } from '#lib/server/auth.ts';
+import prisma from '#lib/server/prisma.ts';
+import taskDefinitions from '#lib/server/tasks/definitions/index.ts';
+import { getLogFiles, getLogZips } from '#lib/server/utils.ts';
+import { ROLE } from '#lib/shared/consts.ts';
 
 export const actions = {
   create: async ({ request, locals }) => {

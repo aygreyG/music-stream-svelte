@@ -4,8 +4,8 @@
   import { quintOut } from 'svelte/easing';
   import { slide } from 'svelte/transition';
 
-  import { vibrate } from '$lib/actions/vibrate';
-  import { getAudioPlayer, getContextHref, undoAction } from '$lib/states/audioPlayer.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import { getAudioPlayer, getContextHref, undoAction } from '#lib/states/audioPlayer.svelte.ts';
 
   import RoundArrowDropDown from '~icons/ic/round-arrow-drop-down';
   import RoundClearAll from '~icons/ic/round-clear-all';

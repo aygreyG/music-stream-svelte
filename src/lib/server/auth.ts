@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
-import { ROLE, type RoleType } from '$lib/shared/consts';
+import { ROLE, type RoleType } from '#lib/shared/consts.ts';
 
 import prisma from './prisma';
 import { getServerSettings } from './serverSettings';

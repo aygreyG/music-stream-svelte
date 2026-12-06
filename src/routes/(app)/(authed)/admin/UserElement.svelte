@@ -2,8 +2,8 @@
   import { fade } from 'svelte/transition';
 
   import { enhance } from '$app/forms';
-  import { vibrate } from '$lib/actions/vibrate';
-  import { ROLE } from '$lib/shared/consts';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import { ROLE } from '#lib/shared/consts.ts';
 
   import type { User } from '../../../../generated/prisma-client/client';
 

@@ -1,4 +1,4 @@
-import prisma from '$lib/server/prisma.js';
+import prisma from '#lib/server/prisma.ts';
 
 export const load = async ({ locals, setHeaders }) => {
   const playlists = await prisma.playlist.findMany({

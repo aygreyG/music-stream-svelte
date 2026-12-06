@@ -3,9 +3,9 @@ import { join } from 'path';
 
 import { error } from '@sveltejs/kit';
 
-import { getAlbumArtFileName } from '$lib/server/images.js';
-import prisma from '$lib/server/prisma.js';
-import { updateCacheKey } from '$lib/server/serverSettings.js';
+import { getAlbumArtFileName } from '#lib/server/images.ts';
+import prisma from '#lib/server/prisma.ts';
+import { updateCacheKey } from '#lib/server/serverSettings.ts';
 
 export const load = async ({ locals, params, depends, setHeaders }) => {
   const { id } = params;

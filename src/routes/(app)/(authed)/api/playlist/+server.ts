@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 
-import { appendTracksToPlaylist, parseTrackIds } from '$lib/server/playlists';
-import prisma from '$lib/server/prisma.js';
+import { appendTracksToPlaylist, parseTrackIds } from '#lib/server/playlists.ts';
+import prisma from '#lib/server/prisma.ts';
 
 /**
  * Creates a new playlist. Accepts either a single `trackId` or an ordered `trackIds` array

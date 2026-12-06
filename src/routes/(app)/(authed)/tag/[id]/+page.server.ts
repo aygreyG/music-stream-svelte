@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 
-import prisma from '$lib/server/prisma';
+import prisma from '#lib/server/prisma.ts';
 
 export const load = async ({ params }) => {
   const id = params.id;

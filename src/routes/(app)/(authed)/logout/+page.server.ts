@@ -1,6 +1,6 @@
 import { redirect, type Actions } from '@sveltejs/kit';
 
-import { AUTH_COOKIE } from '$lib/server/auth';
+import { AUTH_COOKIE } from '#lib/server/auth.ts';
 
 export async function load() {
   redirect(307, '/');

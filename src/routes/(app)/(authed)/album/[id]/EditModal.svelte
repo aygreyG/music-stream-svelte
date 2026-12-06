@@ -3,11 +3,11 @@
 
   import { enhance } from '$app/forms';
   import { invalidate } from '$app/navigation';
-  import { vibrate } from '$lib/actions/vibrate';
-  import Modal from '$lib/components/Modal.svelte';
-  import SearchBar from '$lib/components/SearchBar.svelte';
-  import type { AlbumReleaseSearchResult } from '$lib/shared/types';
-  import { getAudioPlayer } from '$lib/states/audioPlayer.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import Modal from '#lib/components/Modal.svelte';
+  import SearchBar from '#lib/components/SearchBar.svelte';
+  import type { AlbumReleaseSearchResult } from '#lib/shared/types.ts';
+  import { getAudioPlayer } from '#lib/states/audioPlayer.svelte.ts';
 
   import RoundFileUpload from '~icons/ic/round-file-upload';
   import RoundRefresh from '~icons/ic/round-refresh';

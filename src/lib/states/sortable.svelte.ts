@@ -3,7 +3,7 @@ import { toast } from 'svelte-sonner';
 import type { Attachment } from 'svelte/attachments';
 
 import { invalidate } from '$app/navigation';
-import { handleVibrate } from '$lib/utils';
+import { handleVibrate } from '#lib/utils.ts';
 
 const AUTOSCROLL_EDGE = 56;
 const AUTOSCROLL_SPEED = 10;

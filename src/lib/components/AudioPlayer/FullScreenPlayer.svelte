@@ -6,10 +6,10 @@
   import Swiper from 'swiper';
   import { EffectCoverflow } from 'swiper/modules';
 
-  import { vibrate } from '$lib/actions/vibrate';
-  import type { SignedInUser } from '$lib/shared/types';
-  import { getAudioPlayer, getContextHref } from '$lib/states/audioPlayer.svelte';
-  import { deviceInfo } from '$lib/states/deviceInfo.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import type { SignedInUser } from '#lib/shared/types.ts';
+  import { getAudioPlayer, getContextHref } from '#lib/states/audioPlayer.svelte.ts';
+  import { deviceInfo } from '#lib/states/deviceInfo.svelte.ts';
 
   import RoundKeyboardArrowDown from '~icons/ic/round-keyboard-arrow-down';
   import RoundLyrics from '~icons/ic/round-lyrics';
@@ -27,7 +27,7 @@
 
   import { beforeNavigate, goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { handleVibrate, sortArtists } from '$lib/utils';
+  import { handleVibrate, sortArtists } from '#lib/utils.ts';
 
   import MarqueeText from '../MarqueeText.svelte';
   import ClearQueueModal from './ClearQueueModal.svelte';

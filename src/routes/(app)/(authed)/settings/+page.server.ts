@@ -1,9 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
 import bcrypt from 'bcryptjs';
 
-import { AUTH_COOKIE } from '$lib/server/auth.js';
-import prisma from '$lib/server/prisma.js';
-import { ROLE } from '$lib/shared/consts.js';
+import { AUTH_COOKIE } from '#lib/server/auth.ts';
+import prisma from '#lib/server/prisma.ts';
+import { ROLE } from '#lib/shared/consts.ts';
 
 export const load = async () => {
   return {

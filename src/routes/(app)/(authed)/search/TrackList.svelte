@@ -4,9 +4,9 @@
   import { quintOut } from 'svelte/easing';
 
   import { enhance } from '$app/forms';
-  import { vibrate } from '$lib/actions/vibrate';
-  import TrackRow from '$lib/components/TrackRow.svelte';
-  import type { SearchTrack, SignedInUser } from '$lib/shared/types';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import TrackRow from '#lib/components/TrackRow.svelte';
+  import type { SearchTrack, SignedInUser } from '#lib/shared/types.ts';
 
   import RoundRefresh from '~icons/ic/round-refresh';
 

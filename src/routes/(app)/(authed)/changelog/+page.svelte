@@ -3,7 +3,7 @@
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
 
-  import { vibrate } from '$lib/actions/vibrate';
+  import { vibrate } from '#lib/actions/vibrate.ts';
 
   import type { PageData } from './$types';
 

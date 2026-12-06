@@ -4,8 +4,8 @@ import { join } from 'path';
 import { type IAudioMetadata } from 'music-metadata';
 import sharp from 'sharp';
 
-import { IMAGE_FILE_EXTENSIONS } from '$lib/shared/consts';
-import type { AlbumWithArt, ImageSize } from '$lib/shared/types';
+import { IMAGE_FILE_EXTENSIONS } from '#lib/shared/consts.ts';
+import type { AlbumWithArt, ImageSize } from '#lib/shared/types.ts';
 
 import type { Artist } from '../../generated/prisma-client/client';
 import { serverLog } from './utils';

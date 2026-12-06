@@ -1,4 +1,4 @@
-import type { TaskDefinition } from '$lib/shared/types';
+import type { TaskDefinition } from '#lib/shared/types.ts';
 
 import fetchAllLyrics from './fetchAllLyrics';
 import fetchMissingLyrics from './fetchMissingLyrics';

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { vibrate } from '$lib/actions/vibrate';
-  import { getAudioPlayer } from '$lib/states/audioPlayer.svelte';
+  import { vibrate } from '#lib/actions/vibrate.ts';
+  import { getAudioPlayer } from '#lib/states/audioPlayer.svelte.ts';
 
   import RoundPauseCircle from '~icons/ic/round-pause-circle';
   import RoundPlayCircle from '~icons/ic/round-play-circle';

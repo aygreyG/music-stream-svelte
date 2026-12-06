@@ -3,8 +3,8 @@ import {
   getListeningSummary,
   nonMigratedSessionWhere,
   type RankingMetric
-} from '$lib/server/listeningStats.js';
-import prisma from '$lib/server/prisma.js';
+} from '#lib/server/listeningStats.ts';
+import prisma from '#lib/server/prisma.ts';
 
 import type { PageServerLoad } from './$types';
 

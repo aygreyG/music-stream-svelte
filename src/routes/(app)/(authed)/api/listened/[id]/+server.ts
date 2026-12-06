@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 
-import prisma from '$lib/server/prisma.js';
-import { SESSION_TIMEOUT_MS } from '$lib/shared/consts.js';
+import prisma from '#lib/server/prisma.ts';
+import { SESSION_TIMEOUT_MS } from '#lib/shared/consts.ts';
 
 export const POST = async ({ params, request, locals }) => {
   const { id: trackId } = params;

@@ -4,7 +4,7 @@
 
   import { page } from '$app/state';
   import type { ResolvedPathname } from '$app/types';
-  import { vibrate } from '$lib/actions/vibrate';
+  import { vibrate } from '#lib/actions/vibrate.ts';
 
   interface Props {
     href: ResolvedPathname;

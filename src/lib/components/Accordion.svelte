@@ -3,7 +3,7 @@
   import { quintOut } from 'svelte/easing';
   import { fly, slide } from 'svelte/transition';
 
-  import { vibrate } from '$lib/actions/vibrate';
+  import { vibrate } from '#lib/actions/vibrate.ts';
 
   import RoundArrowDropUp from '~icons/ic/round-arrow-drop-up';
 

@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 
-import { AUTH_COOKIE, login } from '$lib/server/auth';
+import { AUTH_COOKIE, login } from '#lib/server/auth.ts';
 
 export const load = ({ request, url }) => {
   const referer = url.searchParams.get('redirect_to') || request.headers.get('referer');

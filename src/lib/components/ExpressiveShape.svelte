@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  import { hashString, SHAPES } from '$lib/shapes';
+  import { hashString, SHAPES } from '#lib/shapes.ts';
 
   interface Props {
     /** Picks the shape, the same seed always gives the same shape */

@@ -1,5 +1,5 @@
-import { getServerSettings } from '$lib/server/serverSettings';
-import type { TaskDefinition } from '$lib/shared/types';
+import { getServerSettings } from '#lib/server/serverSettings.ts';
+import type { TaskDefinition } from '#lib/shared/types.ts';
 
 import prisma from '../../prisma';
 import { completeTask, failTask, isAnyTaskRunning, startTask } from '../taskManager';
