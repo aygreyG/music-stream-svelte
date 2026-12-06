@@ -221,8 +221,10 @@
       data.period.view === view ? 'bg-primary text-on-primary' : 'hover:bg-surface-container-low'
     ]}
     href={resolve(`/analytics?${query}` as '/analytics')}
-    aria-current={data.period.view === view ? 'page' : undefined}>{label}</a
+    aria-current={data.period.view === view ? 'page' : undefined}
   >
+    {label}
+  </a>
 {/snippet}
 
 {#snippet comparisonBadge(result: { label: string; tone: string } | null)}
@@ -231,8 +233,10 @@
       class={[
         'bg-surface-container-low ring-on-surface-variant/15 inline-flex rounded-full px-2 py-1 text-center text-xs font-semibold ring-1 ring-inset',
         result.tone
-      ]}>{result.label} vs previous</span
+      ]}
     >
+      {result.label} vs previous
+    </span>
   {/if}
 {/snippet}
 
@@ -241,8 +245,10 @@
     use:vibrate
     class={['rounded-lg px-2 py-1', trackMetric === metric && 'bg-primary text-on-primary']}
     aria-current={trackMetric === metric ? 'page' : undefined}
-    href={resolve(`/analytics?${metricQuery(metric)}` as '/analytics')}>{label}</a
+    href={resolve(`/analytics?${metricQuery(metric)}` as '/analytics')}
   >
+    {label}
+  </a>
 {/snippet}
 
 <div class="flex h-full min-h-0 w-full flex-col overflow-y-auto">
@@ -433,8 +439,10 @@
             {#each heatmapMonths as month (month.column)}
               <span
                 class="text-on-surface-variant text-[0.65rem] whitespace-nowrap"
-                style:grid-column-start={month.column + 3}>{month.label}</span
+                style:grid-column-start={month.column + 3}
               >
+                {month.label}
+              </span>
             {/each}
           </div>
           <div
@@ -527,8 +535,9 @@
                     use:vibrate
                     class="hover:underline"
                     href={resolve(`/(app)/(authed)/artist/[id]`, { id: featured.artistId })}
-                    >{featured.artist}</a
                   >
+                    {featured.artist}
+                  </a>
                 {:else}
                   {featured.artist}
                 {/if}
@@ -541,8 +550,9 @@
                     use:vibrate
                     class="hover:underline"
                     href={resolve(`/(app)/(authed)/album/[id]`, { id: featured.albumId })}
-                    >{featured.album}</a
                   >
+                    {featured.album}
+                  </a>
                 {:else}
                   {featured.album}
                 {/if}

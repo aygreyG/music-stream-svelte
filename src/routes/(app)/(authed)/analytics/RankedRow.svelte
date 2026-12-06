@@ -44,14 +44,18 @@
       <a
         use:vibrate
         class="text-on-surface hover:text-primary block truncate font-semibold hover:underline"
-        href={resolve(`/(app)/(authed)/artist/[id]`, { id: item.id })}>{item.name}</a
+        href={resolve(`/(app)/(authed)/artist/[id]`, { id: item.id })}
       >
+        {item.name}
+      </a>
     {:else if kind === 'album'}
       <a
         use:vibrate
         class="text-on-surface hover:text-primary block truncate font-semibold hover:underline"
-        href={resolve(`/(app)/(authed)/album/[id]`, { id: item.id })}>{item.name}</a
+        href={resolve(`/(app)/(authed)/album/[id]`, { id: item.id })}
       >
+        {item.name}
+      </a>
     {:else}
       <p class="text-on-surface block truncate font-semibold">{item.name}</p>
     {/if}
@@ -61,8 +65,10 @@
           <a
             use:vibrate
             class="min-w-0 truncate hover:underline"
-            href={resolve(`/(app)/(authed)/artist/[id]`, { id: item.artistId })}>{item.artist}</a
+            href={resolve(`/(app)/(authed)/artist/[id]`, { id: item.artistId })}
           >
+            {item.artist}
+          </a>
         {:else}
           <span class="min-w-0 truncate">{item.artist}</span>
         {/if}
@@ -71,8 +77,10 @@
           <a
             use:vibrate
             class="min-w-0 truncate hover:underline"
-            href={resolve(`/(app)/(authed)/album/[id]`, { id: item.albumId })}>{item.album}</a
+            href={resolve(`/(app)/(authed)/album/[id]`, { id: item.albumId })}
           >
+            {item.album}
+          </a>
         {:else}
           <span class="min-w-0 truncate">{item.album}</span>
         {/if}
@@ -81,8 +89,10 @@
       <a
         use:vibrate
         class="text-on-surface-variant block truncate text-sm hover:underline"
-        href={resolve(`/(app)/(authed)/artist/[id]`, { id: item.artistId })}>{item.artist}</a
+        href={resolve(`/(app)/(authed)/artist/[id]`, { id: item.artistId })}
       >
+        {item.artist}
+      </a>
     {:else if item.artist}
       <p class="text-on-surface-variant truncate text-sm">{item.artist}</p>
     {/if}

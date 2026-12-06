@@ -135,13 +135,16 @@ async function checkDB(filePath: string, dir: string): Promise<boolean> {
       return false;
     }
 
-    if (!data.common.title || !data.common.artists || !data.common.album) {
+    const allArtists =
+      data.common.artists ?? (data.common.artist ? [data.common.artist] : undefined);
+
+    if (!data.common.title || !allArtists || !data.common.album) {
       const missingData = [];
       if (!data.common.title) {
         missingData.push('title');
       }
 
-      if (!data.common.artists) {
+      if (!allArtists) {
         missingData.push('artists');
       }
 
@@ -156,10 +159,9 @@ async function checkDB(filePath: string, dir: string): Promise<boolean> {
       return false;
     }
 
-    const allArtists = data.common.artists;
     const artistSet = new Set<string>();
-    const albumArtistName = data.common.albumartist || breakFeatures(allArtists[0])[0];
-    const allGenres = data.common.genre || [];
+    const albumArtistName = data.common.albumArtist || breakFeatures(allArtists[0])[0];
+    const allGenres = data.common.genres || [];
     const genres = cleanUpTags(allGenres);
 
     try {
@@ -217,8 +219,8 @@ async function checkDB(filePath: string, dir: string): Promise<boolean> {
               album: {
                 connect: { id: album.id }
               },
-              trackNumber: data.common.track.no || album.tracks.length + 1,
-              discNumber: data.common.disk.no?.toString() || '1',
+              trackNumber: data.common.trackNumber || album.tracks.length + 1,
+              discNumber: data.common.discNumber?.toString() || '1',
               artists: {
                 connectOrCreate: Array.from(artistSet).map((artistName) => ({
                   where: { sanitized: sanitizeArtistName(artistName) },

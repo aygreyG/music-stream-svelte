@@ -32,7 +32,7 @@ async function regenerateTags() {
       const track = tracks[i];
       try {
         const metadata = await parseFile(track.filePath);
-        const newTags = metadata.common.genre || [];
+        const newTags = metadata.common.genres || [];
         const cleanedTags = cleanUpTags(newTags);
 
         await prisma.track.update({

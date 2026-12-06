@@ -133,8 +133,10 @@
       <a
         class="hover:text-primary underline transition-colors"
         href="https://musicbrainz.org/doc/MusicBrainz_API/Search#Release"
-        target="_blank">here</a
-      >.
+        target="_blank"
+      >
+        here
+      </a>.
     </div>
   </div>
 

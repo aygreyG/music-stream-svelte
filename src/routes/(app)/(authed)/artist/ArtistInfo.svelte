@@ -60,8 +60,10 @@
           'font-black tracking-tight',
           initials.length > 2 ? 'text-base' : 'text-lg',
           tone.text
-        ]}>{initials}</span
+        ]}
       >
+        {initials}
+      </span>
     </ExpressiveShape>
     <div class="flex min-w-0 flex-col gap-1">
       <div class="line-clamp-2 leading-tight font-bold wrap-break-word" title={artist.name}>
@@ -75,8 +77,8 @@
           >
             <MusicAlbumFill class="text-sm" />
             {artist._count.albums}<span class="sr-only">
-              album{artist._count.albums !== 1 ? 's' : ''}</span
-            >
+              album{artist._count.albums !== 1 ? 's' : ''}
+            </span>
           </span>
         {/if}
         {#if artist._count.tracks > 0}
@@ -86,8 +88,8 @@
           >
             <RoundMusicNote class="text-sm" />
             {artist._count.tracks}<span class="sr-only">
-              track{artist._count.tracks !== 1 ? 's' : ''}</span
-            >
+              track{artist._count.tracks !== 1 ? 's' : ''}
+            </span>
           </span>
         {/if}
       </div>
