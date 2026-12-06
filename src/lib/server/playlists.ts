@@ -1,4 +1,5 @@
 import prisma from './prisma';
+import { isPermutation } from './trackOrder';
 
 /**
  * Appends tracks to the end of a playlist, keeping the given order.
@@ -49,15 +50,8 @@ export async function reorderPlaylistTracks(playlistId: string, trackIds: string
       select: { trackId: true }
     });
 
-    const existingIds = new Set(existing.map((e) => e.trackId));
-    const requestedIds = new Set(trackIds);
-    if (
-      requestedIds.size !== trackIds.length ||
-      requestedIds.size !== existingIds.size ||
-      !trackIds.every((id) => existingIds.has(id))
-    ) {
-      return false;
-    }
+    const existingIds = existing.map((e) => e.trackId);
+    if (!isPermutation(trackIds, existingIds)) return false;
 
     for (const [position, trackId] of trackIds.entries()) {
       await tx.playlistTrack.update({

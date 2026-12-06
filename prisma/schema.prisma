@@ -19,7 +19,7 @@ model User {
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
   playlists         Playlist[]
-  favouriteTracks   Track[]            @relation("FavouriteTracks")
+  favouriteTracks   FavouriteTrack[]
   sessions          ListeningSession[]
   lyricsDelays      UserTrackLyricsDelay[]
 
@@ -59,7 +59,7 @@ model Track {
   artists      Artist[]
   listeningEvents ListeningEvent[]
   playlists       PlaylistTrack[]
-  favouritedBy    User[]     @relation("FavouriteTracks")
+  favouritedBy    FavouriteTrack[]
   tags            Tag[]
   lyrics          Lyrics?
   lyricsDelays    UserTrackLyricsDelay[]
@@ -128,6 +128,20 @@ model PlaylistTrack {
 
   @@unique([playlistId, trackId])
   @@index([playlistId, position])
+  @@index([trackId])
+}
+
+model FavouriteTrack {
+  id       String   @id @default(uuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  trackId  String
+  track    Track    @relation(fields: [trackId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  position Int
+  addedAt  DateTime @default(now())
+
+  @@unique([userId, trackId])
+  @@index([userId, position])
   @@index([trackId])
 }
 

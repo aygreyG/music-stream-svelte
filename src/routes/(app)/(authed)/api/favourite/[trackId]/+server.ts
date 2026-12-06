@@ -1,32 +1,17 @@
 import { json } from '@sveltejs/kit';
 
-import prisma from '$lib/server/prisma.js';
+import { toggleFavourite } from '$lib/server/favourites';
 
 export const POST = async ({ params, locals }) => {
-  const { trackId } = params;
-
   if (!locals.user) {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: locals.user.id },
-    select: {
-      favouriteTracks: {
-        where: { id: trackId },
-        select: { id: true }
-      }
-    }
-  });
+  const favourited = await toggleFavourite(locals.user.id, params.trackId);
 
-  const isFavourited = (user?.favouriteTracks.length ?? 0) > 0;
+  if (favourited === null) {
+    return new Response('Track not found', { status: 404 });
+  }
 
-  await prisma.user.update({
-    where: { id: locals.user.id },
-    data: {
-      favouriteTracks: isFavourited ? { disconnect: { id: trackId } } : { connect: { id: trackId } }
-    }
-  });
-
-  return json({ favourited: !isFavourited });
+  return json({ favourited });
 };

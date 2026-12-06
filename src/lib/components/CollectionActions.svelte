@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
@@ -20,9 +21,11 @@
   interface Props {
     tracks: QueueTrack[];
     context: PlaybackContext;
+    /** Appended to the row, inherits the action size */
+    actions?: Snippet;
   }
 
-  let { tracks, context }: Props = $props();
+  let { tracks, context, actions }: Props = $props();
 
   const player = getAudioPlayer();
 
@@ -91,23 +94,47 @@
       <action.icon />
     </button>
   {/each}
+  {@render actions?.()}
 </div>
 
 <style>
   /* --p (0..1) is set by the collapsing header */
   .actions {
-    gap: calc(0.5rem - var(--p, 0) * 0.125rem);
+    --action-size: 2.75rem;
+    --action-size-collapsed: 2rem;
+    --action-gap: 0.5rem;
+    --action-gap-collapsed: 0.375rem;
+    --play-label: 1;
+    /* On the row so `actions` buttons inherit it */
+    --btn-size: calc(
+      var(--action-size) - var(--p, 0) * (var(--action-size) - var(--action-size-collapsed))
+    );
+    --btn-icon-text: calc(1.25rem - var(--p, 0) * 0.25rem);
+    gap: calc(var(--action-gap) - var(--p, 0) * (var(--action-gap) - var(--action-gap-collapsed)));
   }
 
-  .action {
-    --btn-size: calc(2.75rem - var(--p, 0) * 0.75rem);
-    font-size: calc(1.25rem - var(--p, 0) * 0.25rem);
+  /* 25rem is 450px, the root font is 18px */
+  @container (max-width: 25rem) {
+    .actions {
+      --action-size: 2.5rem;
+      --action-size-collapsed: 1.75rem;
+      --action-gap: 0.375rem;
+      --action-gap-collapsed: 0.25rem;
+    }
+  }
+
+  @container (max-width: 22rem) {
+    .actions {
+      --play-label: 0;
+    }
   }
 
   .play {
-    gap: calc((1 - var(--p, 0)) * 0.375rem);
-    padding-left: calc(0.875rem - var(--p, 0) * 0.55rem);
-    padding-right: calc(1.25rem - var(--p, 0) * 0.925rem);
+    --label-p: max(var(--p, 0), 1 - var(--play-label));
+    gap: calc((1 - var(--label-p)) * 0.375rem);
+    padding-left: calc(0.875rem - var(--label-p) * 0.875rem);
+    padding-right: calc(1.25rem - var(--label-p) * 1.25rem);
+    min-width: var(--btn-size);
   }
 
   .play.square {
@@ -119,10 +146,10 @@
   }
 
   .label {
-    max-width: calc((1 - var(--p, 0)) * 4rem);
+    max-width: calc((1 - var(--label-p)) * 4rem);
     overflow: hidden;
     font-size: 1rem;
     white-space: nowrap;
-    opacity: max(0, 1 - var(--p, 0) * 1.5);
+    opacity: max(0, 1 - var(--label-p) * 1.5);
   }
 </style>

@@ -1,16 +1,13 @@
 <script lang="ts">
-  import { toast } from 'svelte-sonner';
   import { flip } from 'svelte/animate';
   import { fade } from 'svelte/transition';
 
-  import { invalidate } from '$app/navigation';
   import CollectionLayout from '$lib/components/CollectionLayout.svelte';
+  import DragHandle from '$lib/components/DragHandle.svelte';
   import PlaylistImage from '$lib/components/PlaylistImage.svelte';
   import TrackRow from '$lib/components/TrackRow.svelte';
   import { getAudioPlayer, type PlaybackContext } from '$lib/states/audioPlayer.svelte';
-  import { Sortable } from '$lib/states/sortable.svelte';
-
-  import RoundDragIndicator from '~icons/ic/round-drag-indicator';
+  import { createTrackReorder, Sortable } from '$lib/states/sortable.svelte';
 
   import type { PageData } from './$types';
 
@@ -28,37 +25,14 @@
 
   // Overridden optimistically until the reloaded data arrives
   let tracks = $derived(data.playlist.tracks);
-  let saveRequest = 0;
-
-  async function moveTrack(trackId: string, toIndex: number) {
-    const previous = tracks;
-    const moved = previous.find((t) => t.id === trackId);
-    if (!moved) return;
-
-    const reordered = previous.filter((t) => t.id !== trackId);
-    reordered.splice(toIndex, 0, moved);
-    tracks = reordered;
-
-    const request = ++saveRequest;
-    const res = await fetch(`/api/playlist/${data.playlist.id}/track`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ trackIds: reordered.map((t) => t.id) })
-    }).catch(() => null);
-
-    // A newer move will reload the data
-    if (request !== saveRequest) return;
-
-    if (!res?.ok) {
-      toast.error('Could not save the new track order');
-      tracks = previous;
-    }
-    await invalidate('load:main');
-  }
 
   const sorter = new Sortable({
     count: () => tracks.length,
-    onmove: moveTrack
+    onmove: createTrackReorder({
+      get: () => tracks,
+      set: (reordered) => (tracks = reordered),
+      url: () => `/api/playlist/${data.playlist.id}/track`
+    })
   });
 </script>
 
@@ -103,19 +77,11 @@
           >
             {#snippet leading()}
               {#if tracks.length > 1}
-                <button
-                  class={[
-                    'flex w-8 touch-none items-center justify-center text-lg transition-opacity',
-                    isDragged
-                      ? 'text-primary cursor-grabbing'
-                      : 'cursor-grab opacity-50 group-hover:opacity-100'
-                  ]}
+                <DragHandle
+                  dragging={isDragged}
                   {...sorter.handleProps(track.id, index)}
-                  title="Drag to reorder (or use arrow keys)"
                   aria-label="Reorder {track.title}"
-                >
-                  <RoundDragIndicator />
-                </button>
+                />
               {/if}
             {/snippet}
           </TrackRow>

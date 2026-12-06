@@ -26,12 +26,14 @@
   let { compact = false, onsave, onclear, onnavigate }: Props = $props();
 
   const CONTEXT_PAGE_SIZE = 100;
+  const TOP_FADE = 16;
 
   const player = getAudioPlayer();
 
   let scrollEl: HTMLDivElement | null = $state(null);
   let nowPlayingEl: HTMLDivElement | null = $state(null);
   let historyOpen = $state(false);
+  let scrollTop = $state(0);
   let contextLimit = $state(CONTEXT_PAGE_SIZE);
 
   let contextHref = $derived(getContextHref(player.upcomingContext));
@@ -88,9 +90,11 @@
   <div
     bind:this={scrollEl}
     class={[
-      'queue-scroll-zone flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain',
+      'queue-scroll-zone flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain mask-t-from-[calc(100%-var(--top-fade))]',
       compact ? 'px-1 pb-4' : 'px-2 pb-4'
     ]}
+    style:--top-fade="{Math.min(scrollTop / TOP_FADE, 1) * 10}%"
+    onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)}
   >
     {#if player.history.length > 0}
       <div class="flex-none">

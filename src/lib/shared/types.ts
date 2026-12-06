@@ -16,7 +16,7 @@ export type SignedInUser = Prisma.UserGetPayload<{
       };
     };
     favouriteTracks: {
-      select: { id: true };
+      select: { trackId: true };
     };
   };
 }>;

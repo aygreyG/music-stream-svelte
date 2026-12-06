@@ -6,6 +6,7 @@ import {
   reorderPlaylistTracks
 } from '$lib/server/playlists';
 import prisma from '$lib/server/prisma.js';
+import { readReorderTrackIds } from '$lib/server/trackOrder';
 
 export const POST = async ({ params, request, locals }) => {
   const { playlistId } = params;
@@ -71,7 +72,11 @@ export const PATCH = async ({ params, request, locals }) => {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  const trackIds = parseTrackIds(await request.json());
+  const trackIds = await readReorderTrackIds(request);
+
+  if (!trackIds) {
+    return new Response('Invalid trackIds', { status: 400 });
+  }
 
   const playlist = await prisma.playlist.findFirst({
     where: { id: playlistId, userId: locals.user.id },

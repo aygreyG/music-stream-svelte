@@ -1,6 +1,8 @@
 import { tick } from 'svelte';
+import { toast } from 'svelte-sonner';
 import type { Attachment } from 'svelte/attachments';
 
+import { invalidate } from '$app/navigation';
 import { handleVibrate } from '$lib/utils';
 
 const AUTOSCROLL_EDGE = 56;
@@ -159,4 +161,42 @@ export class Sortable {
     // Moving the row in the DOM drops focus
     tick().then(() => handle.focus());
   }
+}
+
+interface TrackReorderOptions<T> {
+  get: () => T[];
+  set: (tracks: T[]) => void;
+  /** PATCH endpoint taking the full `trackIds` order */
+  url: () => string;
+}
+
+/** Moves a track optimistically and saves the new order, rolling back if saving fails */
+export function createTrackReorder<T extends { id: string }>(options: TrackReorderOptions<T>) {
+  let saveRequest = 0;
+
+  return async (trackId: string, toIndex: number) => {
+    const previous = options.get();
+    const moved = previous.find((t) => t.id === trackId);
+    if (!moved) return;
+
+    const reordered = previous.filter((t) => t.id !== trackId);
+    reordered.splice(toIndex, 0, moved);
+    options.set(reordered);
+
+    const request = ++saveRequest;
+    const res = await fetch(options.url(), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ trackIds: reordered.map((t) => t.id) })
+    }).catch(() => null);
+
+    // A newer move will reload the data
+    if (request !== saveRequest) return;
+
+    if (!res?.ok) {
+      toast.error('Could not save the new track order');
+      options.set(previous);
+    }
+    await invalidate('load:main');
+  };
 }

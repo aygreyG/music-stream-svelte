@@ -40,6 +40,8 @@ export type PlaybackContext = {
   title: string;
   id: string;
   type?: PlaybackContextType;
+  /** Tracks added during playback go next instead of last */
+  newTracksFirst?: boolean;
 };
 
 /**
@@ -321,10 +323,11 @@ function createAudioPlayer() {
 
   function addTrackToContext(track: QueueTrack, matcher: ContextMatcher) {
     if (!currentEntry || !matchesContext(upcomingContext, matcher)) return;
-    entries = normalize(
-      [...entries, ...toEntries(track, 'context', upcomingContext)],
-      currentIndex
-    );
+    const added = toEntries(track, 'context', upcomingContext);
+    const list = upcomingContext?.newTracksFirst
+      ? [...entries.slice(0, currentIndex + 1), ...added, ...entries.slice(currentIndex + 1)]
+      : [...entries, ...added];
+    entries = normalize(list, currentIndex);
   }
 
   /** E.g. new album art */

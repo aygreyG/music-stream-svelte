@@ -454,8 +454,8 @@
                 <div class="v-swiper-wrapper max-sm:h-full">
                   {#if deviceInfo.isMobile.current}
                     <!-- Slide 0: queue — mobile only -->
-                    <div class="v-swiper-slide relative flex flex-col pl-5 sm:hidden">
-                      <div class="min-h-0 flex-1 mask-b-from-90%">
+                    <div class="v-swiper-slide relative flex flex-col sm:hidden">
+                      <div class="min-h-0 flex-1 mask-b-from-90% pl-5">
                         {#if mobileQueueMounted}
                           <Queue
                             compact

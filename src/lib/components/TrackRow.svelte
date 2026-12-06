@@ -102,7 +102,7 @@
   let schemeStyle = $state('');
   let favouriteLoading = $state(false);
 
-  let isFavourited = $derived(user?.favouriteTracks.some((t) => t.id === track.id) ?? false);
+  let isFavourited = $derived(user?.favouriteTracks.some((t) => t.trackId === track.id) ?? false);
 
   async function toggleFavourite() {
     if (!user) return;

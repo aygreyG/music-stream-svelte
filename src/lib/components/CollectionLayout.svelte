@@ -16,10 +16,12 @@
     subtitle?: Snippet;
     /** Extra information (release date, tags, ...), hidden when the header collapses */
     details?: Snippet;
+    /** Buttons after the playback actions */
+    actions?: Snippet;
     children: Snippet;
   }
 
-  let { tracks, context, image, title, subtitle, details, children }: Props = $props();
+  let { tracks, context, image, title, subtitle, details, actions, children }: Props = $props();
 
   let scrollTop = $state(0);
   let headerHeight = $state(0);
@@ -93,7 +95,7 @@
     </div>
 
     <div class="header-actions w-fit">
-      <CollectionActions {tracks} {context} />
+      <CollectionActions {tracks} {context} {actions} />
     </div>
   </div>
 
@@ -146,6 +148,18 @@
       --img: 10rem;
       --sub-size: 1rem;
       --sub-lh: 1.5rem;
+    }
+  }
+
+  /* Matches CollectionActions; the header can't query itself, so this targets its children */
+  @container (max-width: 25rem) {
+    .header-image,
+    .header-text,
+    .header-actions {
+      --actions-h: 1.75rem;
+      --img-collapsed: calc(
+        var(--title-collapsed) * 1.2rem + var(--sub-lh) + var(--actions-gap) + var(--actions-h)
+      );
     }
   }
 

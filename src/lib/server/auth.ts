@@ -113,7 +113,7 @@ export async function validateToken(authCookie: string) {
         orderBy: { createdAt: 'desc' }
       },
       favouriteTracks: {
-        select: { id: true }
+        select: { trackId: true }
       }
     }
   });
