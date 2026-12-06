@@ -1,3 +1,9 @@
+# [1.11.0-dev.2](https://github.com/aygreyG/music-stream-svelte/compare/v1.11.0-dev.1...v1.11.0-dev.2) (2026-12-06)
+
+### Features
+
+- update favourite tracks management and implement reordering functionality ([8bc022e](https://github.com/aygreyG/music-stream-svelte/commit/8bc022e06d477f5139eab6e0d075bb5aa4ee3848))
+
 # [1.11.0-dev.1](https://github.com/aygreyG/music-stream-svelte/compare/v1.10.0...v1.11.0-dev.1) (2026-12-05)
 
 ### Features
