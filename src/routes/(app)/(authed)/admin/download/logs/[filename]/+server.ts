@@ -1,19 +1,23 @@
-import { existsSync } from 'fs';
 import { readFile } from 'fs/promises';
+import { join } from 'path';
 
 import { error } from '@sveltejs/kit';
+
+import { getLogFiles, getLogZips } from '#lib/server/utils.ts';
 
 export const GET = async ({ params }) => {
   const { filename } = params;
 
-  // creating a readable stream from the log file
-  if (!existsSync(`db/logs/${filename}`)) {
+  // Only serve files that are actually listed in the log folder, `filename` may contain `../`
+  const available = [...(await getLogFiles()), ...(await getLogZips())];
+
+  if (!available.includes(filename)) {
     error(404, 'Log file not found');
   }
 
-  const file = await readFile(`db/logs/${filename}`);
+  const file = await readFile(join('db/logs', filename));
 
-  const contentType = filename.split('.').pop() === 'zip' ? 'application/zip' : 'text/plain';
+  const contentType = filename.endsWith('.zip') ? 'application/zip' : 'text/plain';
 
   return new Response(new Uint8Array(file), {
     headers: {

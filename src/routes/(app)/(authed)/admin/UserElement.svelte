@@ -7,7 +7,7 @@
 
   import type { User } from '../../../../generated/prisma-client/client';
 
-  type UserWithoutPassword = Omit<User, 'password'>;
+  type UserWithoutPassword = Omit<User, 'password' | 'tokenVersion'>;
 
   interface Props {
     user: UserWithoutPassword;

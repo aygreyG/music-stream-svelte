@@ -1,28 +1,25 @@
 import { fail, redirect } from '@sveltejs/kit';
 
-import { AUTH_COOKIE, login } from '#lib/server/auth.ts';
+import {
+  AUTH_COOKIE,
+  clearLoginFailures,
+  getSafeRedirectPath,
+  login,
+  recordLoginFailure
+} from '#lib/server/auth.ts';
 
 export const load = ({ request, url }) => {
-  const referer = url.searchParams.get('redirect_to') || request.headers.get('referer');
-
-  let redirectTo = null;
-
-  // Check if referer is from same site or starts with '/'
-  // if same site => check if it is same page
-  if (referer?.startsWith(url.origin) && !referer.startsWith(url.href)) {
-    redirectTo = encodeURIComponent(referer);
-  } else if (referer?.startsWith('/')) {
-    redirectTo = encodeURIComponent(url.origin + referer);
-  }
+  const target = url.searchParams.get('redirect_to') || request.headers.get('referer');
+  const redirectPath = getSafeRedirectPath(target, url.origin);
 
   return {
-    redirectTo,
+    redirectTo: redirectPath ? encodeURIComponent(redirectPath) : null,
     title: 'Login'
   };
 };
 
 export const actions = {
-  default: async ({ request, cookies, url }) => {
+  default: async ({ request, cookies, url, getClientAddress }) => {
     const form = await request.formData();
 
     const username = form.get('username')?.toString();
@@ -46,13 +43,14 @@ export const actions = {
       });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
+      recordLoginFailure(username, getClientAddress());
       return fail(401, {
         error: err?.message
       });
     }
 
-    const refer = url.searchParams.get('redirect_to');
+    clearLoginFailures(username);
 
-    redirect(303, refer ? refer : '/');
+    redirect(303, getSafeRedirectPath(url.searchParams.get('redirect_to'), url.origin) ?? '/');
   }
 };

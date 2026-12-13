@@ -60,7 +60,8 @@ export const actions = {
     try {
       await prisma.user.update({
         where: {
-          id
+          id,
+          NOT: { role: ROLE.OWNER }
         },
         data: {
           email,

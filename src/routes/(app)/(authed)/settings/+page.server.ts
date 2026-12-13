@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import bcrypt from 'bcryptjs';
 
-import { AUTH_COOKIE } from '#lib/server/auth.ts';
+import { AUTH_COOKIE, revokeUserTokens, validatePassword } from '#lib/server/auth.ts';
 import prisma from '#lib/server/prisma.ts';
 import { ROLE } from '#lib/shared/consts.ts';
 
@@ -61,6 +61,12 @@ export const actions = {
       });
     }
 
+    const passwordError = validatePassword(newpassword);
+
+    if (passwordError) {
+      return fail(400, { error: `New ${passwordError}!`, action: 'changepassword' });
+    }
+
     const user = await prisma.user.findUnique({
       where: { id: locals.user.id }
     });
@@ -77,7 +83,7 @@ export const actions = {
 
     await prisma.user.update({
       where: { id: locals.user.id },
-      data: { password: newHash }
+      data: { password: newHash, tokenVersion: { increment: 1 } }
     });
 
     cookies.delete(AUTH_COOKIE, {
@@ -90,6 +96,22 @@ export const actions = {
     return {
       message: 'Password updated'
     };
+  },
+  logoutall: async ({ locals, cookies }) => {
+    if (!locals.user) {
+      return fail(400, { error: 'User not found!' });
+    }
+
+    await revokeUserTokens(locals.user.id);
+
+    cookies.delete(AUTH_COOKIE, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV == 'production',
+      sameSite: 'strict',
+      path: '/'
+    });
+
+    redirect(303, '/login');
   },
   delete: async ({ locals, cookies }) => {
     if (!locals.user) {

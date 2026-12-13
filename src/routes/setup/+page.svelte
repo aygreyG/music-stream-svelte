@@ -31,7 +31,7 @@
   let scrolledToBottom = $state(false);
   let container: HTMLDivElement | null = $state(null);
   // svelte-ignore state_referenced_locally
-  let defaultFolder = $state(data.defaultFolder);
+  let defaultFolder = $state(data.needsToken ? null : data.defaultFolder);
 
   onMount(() => {
     animate = true;
@@ -40,7 +40,7 @@
       scrolledToBottom = container.scrollTop < container.scrollHeight - container.clientHeight - 10;
     }
 
-    if (data.defaultFolder.path !== '/') {
+    if (!data.needsToken && data.defaultFolder.path !== '/') {
       pickedFolder.set(data.defaultFolder);
     }
   });
@@ -51,7 +51,36 @@
     <RoundRefresh class="text-primary text-5xl motion-safe:animate-spin" />
     <div class="text-on-surface text-2xl font-bold">Setting up...</div>
   </div>
-{:else if animate}
+{:else if animate && data.needsToken}
+  <div class="bg-surface flex h-full flex-col items-center gap-2 overflow-auto rounded-xl p-2">
+    <div
+      class="flex items-center justify-center gap-2 p-2 text-center text-xl font-bold"
+      in:fly|global={{ duration: 500, y: -10, easing: quintOut }}
+    >
+      <RoundSettings class="text-primary text-2xl" />
+      Initial Setup
+    </div>
+
+    <form
+      method="GET"
+      data-sveltekit-reload
+      class="flex w-full max-w-lg flex-col gap-2 rounded-xl bg-zinc-600/10 p-4"
+      in:fly|global={{ duration: 500, x: -20, easing: quintOut, delay: 50 }}
+    >
+      <label class="flex flex-col gap-1">
+        <div class="text-sm font-bold">Setup token</div>
+        <input class="input" name="token" autocomplete="off" required />
+      </label>
+      <div class="text-on-surface-variant text-sm">
+        The token is printed in the server logs on startup.
+      </div>
+      {#if data.invalidToken}
+        <p class="text-error text-sm font-semibold">Invalid setup token</p>
+      {/if}
+      <button class="btn btn-filled mt-2 w-full" type="submit" use:vibrate>Continue</button>
+    </form>
+  </div>
+{:else if animate && defaultFolder && !data.needsToken}
   <div class="bg-surface flex h-full flex-col gap-2 overflow-auto rounded-xl p-2">
     <div
       class="flex items-center justify-center gap-2 p-2 text-center text-xl font-bold"
@@ -71,7 +100,12 @@
         } else {
           err = '';
 
-          return async ({ update }) => {
+          return async ({ result, update }) => {
+            if (result.type === 'failure') {
+              err = (result.data?.error as string | undefined) ?? 'Setup failed';
+              return;
+            }
+
             loading = true;
             await update();
             await goto(resolve('/(app)/(unauthed)/login'));
@@ -118,7 +152,7 @@
 
             <label class="flex flex-col gap-1">
               <div class="text-sm font-bold">Password</div>
-              <input class="input" type="password" name="password" required />
+              <input class="input" type="password" name="password" minlength="8" required />
             </label>
           </div>
         {/if}

@@ -4,6 +4,7 @@ import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { NODE_ENV } from '$app/env/private';
 import { AUTH_COOKIE, validateToken } from '#lib/server/auth.ts';
 import { getServerSettings } from '#lib/server/serverSettings.ts';
+import { issueSetupToken } from '#lib/server/setupToken.ts';
 import librarySync from '#lib/server/tasks/definitions/librarySync.ts';
 import { serverLog } from '#lib/server/utils.ts';
 import { ROLE } from '#lib/shared/consts.ts';
@@ -19,6 +20,7 @@ export const init: ServerInit = async () => {
   const serverSettings = await getServerSettings();
 
   if (!serverSettings || !serverSettings?.setupComplete) {
+    issueSetupToken();
     startupRunning = false;
     return;
   }
@@ -83,7 +85,10 @@ export const handle: Handle = async ({ event, resolve }) => {
   }
 
   if (event.route.id?.startsWith('/(app)/(authed)') && !event.locals.user) {
-    redirect(303, `/login?redirect_to=${event.url.pathname}${event.url.search}`);
+    redirect(
+      303,
+      `/login?redirect_to=${encodeURIComponent(event.url.pathname + event.url.search)}`
+    );
   }
 
   if (
@@ -105,6 +110,15 @@ export const handle: Handle = async ({ event, resolve }) => {
   }
 
   const response = await resolve(event);
+
+  // CSP itself is configured in vite.config.ts, these cover what it does not
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('X-Frame-Options', 'DENY');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set(
+    'Permissions-Policy',
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
+  );
   const end = Date.now();
   const responseTime = end - start;
   let message = `Response: ${event.route.id}`;
