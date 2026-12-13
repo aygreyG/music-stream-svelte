@@ -1,3 +1,9 @@
+# [1.12.0-dev.1](https://github.com/aygreyG/music-stream-svelte/compare/v1.11.0...v1.12.0-dev.1) (2026-12-13)
+
+### Features
+
+- implement security hardening measures ([#225](https://github.com/aygreyG/music-stream-svelte/issues/225)) ([7d1f6ac](https://github.com/aygreyG/music-stream-svelte/commit/7d1f6acbfda8e76e5cc481632d10fd3b17848147))
+
 # [1.11.0](https://github.com/aygreyG/music-stream-svelte/compare/v1.10.0...v1.11.0) (2026-12-06)
 
 ### Bug Fixes
