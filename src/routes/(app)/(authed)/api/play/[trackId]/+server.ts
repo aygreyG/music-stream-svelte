@@ -1,5 +1,6 @@
 import { createReadStream } from 'fs';
 import { stat } from 'fs/promises';
+import { Readable } from 'stream';
 
 import { error } from '@sveltejs/kit';
 
@@ -45,10 +46,45 @@ async function getTrack(trackId: string) {
   return track;
 }
 
-export const GET = async ({ params, request, setHeaders }) => {
+/**
+ * Parses a single `bytes=` range. Returns null when the header should be ignored (missing,
+ * malformed or multiple ranges) and 'unsatisfiable' when it can't be served.
+ */
+function parseRange(range: string | null, size: number) {
+  const match = range?.match(/^bytes=(\d*)-(\d*)$/);
+
+  if (!match || (match[1] === '' && match[2] === '')) {
+    return null;
+  }
+
+  let start: number;
+  let end: number;
+
+  if (match[1] === '') {
+    // Suffix range, the last N bytes
+    const suffixLength = Number(match[2]);
+
+    if (suffixLength === 0) {
+      return 'unsatisfiable' as const;
+    }
+
+    start = Math.max(size - suffixLength, 0);
+    end = size - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] === '' ? size - 1 : Math.min(Number(match[2]), size - 1);
+  }
+
+  if (start >= size || start > end) {
+    return 'unsatisfiable' as const;
+  }
+
+  return { start, end };
+}
+
+export const GET = async ({ params, request }) => {
   const { trackId } = params;
   const track = await getTrack(trackId);
-  const headers: Record<string, string> = {};
 
   if (!track) {
     error(404, {
@@ -56,72 +92,46 @@ export const GET = async ({ params, request, setHeaders }) => {
     });
   }
 
-  const contentType = track.filePath.split('.').pop();
-  headers['content-type'] = `audio/${contentType}`;
-
-  const range = request.headers.get('range');
-  const audioStat = await stat(track.filePath);
-  const contentLength = audioStat.size;
-
-  let start;
-  let end;
+  let size: number;
 
   try {
-    if (range) {
-      const bytesPrefix = 'bytes=';
-      if (range.startsWith(bytesPrefix)) {
-        const bytesRange = range.substring(bytesPrefix.length);
-        const parts = bytesRange.split('-');
-        if (parts.length === 2) {
-          const rangeStart = parts[0] && parts[0].trim();
-          if (rangeStart && rangeStart.length > 0) {
-            start = parseInt(rangeStart);
-          }
-          const rangeEnd = parts[1] && parts[1].trim();
-          if (rangeEnd && rangeEnd.length > 0) {
-            end = parseInt(rangeEnd);
-          }
-        }
-      }
-    }
+    size = (await stat(track.filePath)).size;
+  } catch {
+    cache.delete(trackId);
+    error(404, { message: 'Track file not found' });
+  }
 
-    let retrievedLength;
+  const headers: Record<string, string> = {
+    'content-type': `audio/${track.filePath.split('.').pop()}`,
+    'accept-ranges': 'bytes'
+  };
 
-    if (start !== undefined && end !== undefined) {
-      retrievedLength = end + 1 - start;
-    } else if (start !== undefined) {
-      retrievedLength = contentLength - start;
-    } else if (end !== undefined) {
-      retrievedLength = end + 1;
-    } else {
-      retrievedLength = contentLength;
-    }
+  const range = parseRange(request.headers.get('range'), size);
 
-    const statusCode = start !== undefined || end !== undefined ? 206 : 200;
-
-    if (range) {
-      headers['content-range'] = `bytes ${start || 0}-${end || contentLength - 1}/${contentLength}`;
-      headers['accept-ranges'] = 'bytes';
-    }
-
-    headers['content-length'] = retrievedLength.toString();
-    setHeaders(headers);
-    const fileStream = createReadStream(track.filePath, { start, end });
-    const stream = new ReadableStream({
-      async start(controller) {
-        for await (const chunk of fileStream) {
-          controller.enqueue(chunk);
-        }
-      }
-    });
-
-    return new Response(stream, {
-      status: statusCode
-    });
-  } catch (e) {
-    console.error(e);
-    error(500, {
-      message: 'Internal server error'
+  if (range === 'unsatisfiable') {
+    return new Response(null, {
+      status: 416,
+      headers: { 'content-range': `bytes */${size}` }
     });
   }
+
+  if (range) {
+    headers['content-range'] = `bytes ${range.start}-${range.end}/${size}`;
+  }
+
+  if (size === 0) {
+    return new Response(null, { status: 200, headers: { ...headers, 'content-length': '0' } });
+  }
+
+  const start = range?.start ?? 0;
+  const end = range?.end ?? size - 1;
+  headers['content-length'] = (end - start + 1).toString();
+
+  // Readable.toWeb destroys the file stream when the client disconnects
+  const fileStream = createReadStream(track.filePath, { start, end });
+
+  return new Response(Readable.toWeb(fileStream) as ReadableStream, {
+    status: range ? 206 : 200,
+    headers
+  });
 };

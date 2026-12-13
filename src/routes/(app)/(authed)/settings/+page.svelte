@@ -167,6 +167,18 @@
             {/if}
           </button>
         </form>
+
+        <div class="border-outline-variant/40 my-2 border-t"></div>
+
+        <div class="text-lg font-bold">Sessions</div>
+        <form class="flex w-full flex-col gap-2" method="POST" action="?/logoutall">
+          <div class="text-on-surface-variant text-sm">
+            Signs you out on every device, including this one.
+          </div>
+          <button class="btn btn-tonal w-full" type="submit" use:vibrate>
+            Log out everywhere
+          </button>
+        </form>
       </div>
     </Accordion>
 

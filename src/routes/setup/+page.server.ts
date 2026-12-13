@@ -1,14 +1,43 @@
-import { fail, type Actions } from '@sveltejs/kit';
+import { fail, redirect, type Actions } from '@sveltejs/kit';
 
 import { MUSIC_PATH } from '$app/env/private';
 import { register } from '#lib/server/auth.ts';
 import prisma from '#lib/server/prisma.ts';
 import { completeServerSetup, createServerSettings } from '#lib/server/serverSettings.ts';
+import {
+  consumeSetupToken,
+  hasValidSetupCookie,
+  isSetupTokenValid,
+  SETUP_COOKIE
+} from '#lib/server/setupToken.ts';
 import { getSubFolders } from '#lib/server/utils.ts';
 import { ROLE } from '#lib/shared/consts.ts';
 import type { FolderNode } from '#lib/shared/types.ts';
 
-export const load = async () => {
+export const load = async ({ url, cookies }) => {
+  const token = url.searchParams.get('token');
+
+  if (token !== null) {
+    if (!isSetupTokenValid(token)) {
+      return { title: 'Setup', needsToken: true as const, invalidToken: true };
+    }
+
+    cookies.set(SETUP_COOKIE, token, {
+      path: '/',
+      maxAge: 60 * 60,
+      httpOnly: true,
+      sameSite: 'strict',
+      secure: process.env.NODE_ENV == 'production'
+    });
+
+    // Keep the token out of the address bar and browser history
+    redirect(303, '/setup');
+  }
+
+  if (!hasValidSetupCookie(cookies)) {
+    return { title: 'Setup', needsToken: true as const, invalidToken: false };
+  }
+
   const owner = await prisma.user.findFirst({
     where: {
       role: ROLE.OWNER
@@ -26,13 +55,18 @@ export const load = async () => {
 
   return {
     title: 'Setup',
+    needsToken: false as const,
     hasOwner: !!owner,
     defaultFolder
   };
 };
 
 export const actions: Actions = {
-  createsetup: async ({ request }) => {
+  createsetup: async ({ request, cookies }) => {
+    if (!hasValidSetupCookie(cookies)) {
+      return fail(403, { error: 'invalid or missing setup token' });
+    }
+
     const form = await request.formData();
     const folder = form.get('musicFolder');
 
@@ -48,7 +82,9 @@ export const actions: Actions = {
     });
 
     if (owner) {
-      return completeServerSetup(settings);
+      await completeServerSetup(settings);
+      consumeSetupToken(cookies);
+      return;
     }
 
     const username = form.get('username')?.toString();
@@ -64,8 +100,9 @@ export const actions: Actions = {
     try {
       await register(email, password, password, username, ROLE.OWNER);
       await completeServerSetup(settings);
+      consumeSetupToken(cookies);
     } catch (err) {
-      prisma.serverSettings.delete({
+      await prisma.serverSettings.delete({
         where: {
           id: settings.id
         }
@@ -73,7 +110,11 @@ export const actions: Actions = {
       return fail(401, { error: (err as Error)?.message });
     }
   },
-  deleteowner: async () => {
+  deleteowner: async ({ cookies }) => {
+    if (!hasValidSetupCookie(cookies)) {
+      return fail(403, { error: 'invalid or missing setup token' });
+    }
+
     await prisma.user.deleteMany({
       where: {
         role: ROLE.OWNER
